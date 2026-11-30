@@ -244,7 +244,7 @@
         const ADMIN_PASS = "BACH2026";
         const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
         const PERSONAS_INICIO = ["Novia", "Mamá", "Hermana", "Dama", "Suegra", "Abuela", "Amiga", "Familiar"];
-        const PERSONAS_CONT = ["Mamá", "Suegra", "Hermana", "Dama", "Abuela", "Familiar", "Amiga"];
+        const PERSONAS_CONT = PERSONAS_INICIO;
 
         const DEMO_CLIENTAS = [
           {
@@ -1024,8 +1024,45 @@
           return m ? `${m[3]}/${m[2]}/${m[1]}` : (iso || "");
         }
 
+        function horaPeriodo(value) {
+          const m = /^(\d{1,2}):(\d{2})$/.exec(String(value || "").trim());
+          if (!m) return "";
+          const h = parseInt(m[1], 10);
+          if (isNaN(h) || h < 0 || h > 23) return "";
+          return h >= 12 ? "pm" : "am";
+        }
+
         function renderManualTimeField(id, value, dataAttr, disabled = false, compact = false) {
-          return `<input ${id ? `id="${id}"` : ""} type="text" ${dataAttr} ${disabled ? "disabled" : ""} value="${escHtml(value ? formatHora12(value) : "")}" placeholder="HH:MM am/pm" autocomplete="off" class="${compact ? "sky-input-sm" : "sky-input"}" />`;
+          const periodo = horaPeriodo(value);
+          const horaTexto = value ? formatHora12(value).replace(/\s*(am|pm)$/i, "") : "";
+          return `<span class="time-group${compact ? " compact" : ""}${disabled ? " is-disabled" : ""}">
+            <input ${id ? `id="${id}"` : ""} type="text" ${dataAttr} ${disabled ? "disabled" : ""} value="${escHtml(horaTexto)}" placeholder="HH:MM" autocomplete="off" aria-label="Hora" style="border:0;background:transparent;outline:none;flex:1;min-width:0;font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:${disabled ? "#9ca3af" : "#111827"};padding:0.15rem 0.2rem;" />
+            <select class="period-select" data-time-period aria-label="Elegir am o pm" ${disabled ? "disabled" : ""}>
+              <option value="auto" ${!periodo ? "selected" : ""}>Auto</option>
+              <option value="am" ${periodo === "am" ? "selected" : ""}>am</option>
+              <option value="pm" ${periodo === "pm" ? "selected" : ""}>pm</option>
+            </select>
+          </span>`;
+        }
+
+        function wireTimePeriodSelects() {
+          document.querySelectorAll("select[data-time-period]").forEach(sel => {
+            sel.onchange = () => {
+              const inp = sel.closest(".time-group")?.querySelector("input");
+              if (!inp || inp.disabled) return;
+              const actual = parseManualTime(inp.value);
+              if (actual === "") return;
+              if (actual === null) { showToast("Hora inválida. Usa el formato HH:MM"); return; }
+              const h = parseInt(actual.slice(0, 2), 10);
+              const min = actual.slice(3, 5);
+              const h12 = h % 12 === 0 ? 12 : h % 12;
+              let nuevo = actual;
+              if (sel.value === "am") nuevo = `${String(h12 === 12 ? 0 : h12).padStart(2, "0")}:${min}`;
+              else if (sel.value === "pm") nuevo = `${String(h12 === 12 ? 12 : h12 + 12).padStart(2, "0")}:${min}`;
+              inp.value = formatHora12(nuevo);
+              inp.dispatchEvent(new Event("change"));
+            };
+          });
         }
 
         function getFilteredClients() {
@@ -2619,6 +2656,8 @@
                   render();
                 };
               }
+
+              wireTimePeriodSelects();
 
               const obsTxt = document.getElementById("coordObsTxt");
               if (obsTxt) obsTxt.onchange = e => {
