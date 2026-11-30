@@ -1,0 +1,2959 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>BACH Studio - Gestión de Contratos</title>
+    <meta name="description" content="Sistema de gestión de contratos para novias, pagos parciales, Chicas Lindas, coordinación de horarios y logística de equipos de BACH Studio." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@300;400;700;900&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html { -webkit-text-size-adjust: 100%; line-height: 1.5; font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif; font-weight: 400; }
+      body { color: #1f2937; background-color: #fff5f7; min-height: 100vh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; font-weight: 400; }
+      ::selection { background-color: #fecdd3; color: #881337; }
+      button, input, select, textarea { font: inherit; color: inherit; font-weight: 400; }
+      button { cursor: pointer; }
+      input[type="number"]::-webkit-inner-spin-button,
+      input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+      input[type="number"] { -moz-appearance: textfield; }
+      ::-webkit-scrollbar { width: 8px; height: 8px; }
+      ::-webkit-scrollbar-track { background: #fdf2f5; }
+      ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+      ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+      .font-brand { font-family: "Montserrat", ui-sans-serif, system-ui, sans-serif; }
+      .font-elegant { font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif; }
+      .font-mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+      .tabular-nums { font-variant-numeric: tabular-nums; }
+
+      /* Header */
+      .app-header { width: 100%; background: #e5e7eb; border-bottom: 1px solid #d1d5db; box-shadow: 0 1px 3px rgba(0,0,0,.06); position: sticky; top: 0; z-index: 30; }
+      .header-inner { max-width: 80rem; margin: 0 auto; padding: 0.5rem 1rem; display: flex; align-items: center; justify-content: center; min-height: 76px; max-height: 86px; }
+      .brand-title { font-weight: 900; font-size: 1.75rem; letter-spacing: 0.22em; color: #000; text-transform: uppercase; line-height: 1; }
+      .brand-sub { font-weight: 300; font-size: 0.85rem; letter-spacing: 0.38em; color: #000; margin-top: 2px; padding-left: 0.25rem; line-height: 1; }
+      .brand-caption { font-size: 11px; letter-spacing: 0.08em; color: #4b5563; margin-top: 4px; font-weight: 400; }
+      @media (min-width: 640px) {
+        .brand-title { font-size: 2.25rem; }
+        .brand-sub { font-size: 1rem; }
+        .brand-caption { font-size: 12px; }
+      }
+
+      /* Layout */
+      .container-main { flex-grow: 1; max-width: 80rem; width: 100%; margin: 0 auto; padding: 1rem 0.875rem; display: flex; flex-direction: column; gap: 1.15rem; }
+      @media (min-width: 640px) { .container-main { padding: 1.5rem 1.5rem; gap: 1.25rem; } }
+      @media (min-width: 1024px) { .container-main { padding: 1.5rem 2rem; } }
+
+      .card { background: #ffffff; border-radius: 1rem; border: 1px solid rgba(254, 205, 211, 0.8); box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+      .card-soft { background: rgba(255, 255, 255, 0.95); border-radius: 1rem; border: 1px solid #ffe4e6; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+      .card-admin { background: rgba(240, 249, 255, 0.75); border-radius: 1rem; border: 1px solid #bae6fd; box-shadow: 0 1px 2px rgba(0,0,0,.04); padding: 1rem; }
+      @media (min-width: 640px) { .card-admin { padding: 1.25rem; } }
+      .card-chicas { background: #e5e7eb; border-radius: 1rem; border: 1px solid #d1d5db; padding: 1rem; }
+
+      /* Controls */
+      .input, .select, .textarea {
+        width: 100%;
+        border-radius: 0.75rem;
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 400;
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+      }
+      .input:focus, .select:focus, .textarea:focus { border-color: #f43f5e; box-shadow: 0 0 0 2px #fecdd3; }
+      .input-sm, .select-sm {
+        border-radius: 0.5rem;
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        padding: 0.35rem 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 400;
+        outline: none;
+      }
+      .input-sm:focus, .select-sm:focus { border-color: #f43f5e; box-shadow: 0 0 0 2px #fecdd3; }
+      .sky-input {
+        width: 100%;
+        border-radius: 0.75rem;
+        border: 1px solid #7dd3fc;
+        background: rgba(240, 249, 255, 0.45);
+        padding: 0.45rem 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 400;
+        outline: none;
+      }
+      .sky-input:focus { border-color: #0ea5e9; background: #ffffff; box-shadow: 0 0 0 2px #bae6fd; }
+      .sky-input-sm {
+        width: 100%;
+        border-radius: 0.5rem;
+        border: 1px solid #7dd3fc;
+        background: #ffffff;
+        padding: 0.35rem 0.55rem;
+        font-size: 0.75rem;
+        font-weight: 400;
+        outline: none;
+      }
+      .sky-input-sm:focus { border-color: #0ea5e9; box-shadow: 0 0 0 2px #bae6fd; }
+      .sky-input-sm:disabled, .time-group.is-disabled select { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
+
+      /* Time AM/PM Selector */
+      .time-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        width: 100%;
+        min-width: 0;
+        border-radius: 0.75rem;
+        border: 1px solid #7dd3fc;
+        background: rgba(240, 249, 255, 0.45);
+        padding: 0.3rem 0.45rem;
+      }
+      .time-group.compact { border-radius: 0.5rem; background: #ffffff; padding: 0.25rem 0.35rem; }
+      .time-group:focus-within { border-color: #0ea5e9; background: #ffffff; box-shadow: 0 0 0 2px #bae6fd; }
+      .time-group select {
+        border: 0;
+        background: transparent;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.78rem;
+        font-weight: 400;
+        color: #111827;
+        padding: 0.15rem 0.2rem;
+        outline: none;
+        cursor: pointer;
+      }
+      .time-group select.period-select {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-weight: 500;
+        color: #0369a1;
+        background: #e0f2fe;
+        border-radius: 0.375rem;
+        padding: 0.15rem 0.35rem;
+        margin-left: auto;
+      }
+
+      /* Buttons */
+      .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; border-radius: 0.75rem; font-size: 0.78rem; font-weight: 500; padding: 0.5rem 0.875rem; min-height: 36px; transition: all 0.15s; border: 1px solid transparent; }
+      .btn-dark { background: #111827; color: #ffffff; }
+      .btn-dark:hover { background: #000000; }
+      .btn-rose { background: #e11d48; color: #ffffff; }
+      .btn-rose:hover { background: #be123c; }
+      .btn-rose-soft { background: #fff1f2; color: #9f1239; border-color: #fecdd3; }
+      .btn-rose-soft:hover { background: #ffe4e6; }
+      .btn-gray { background: #f3f4f6; color: #374151; }
+      .btn-gray:hover { background: #e5e7eb; }
+      .btn-emerald { background: #059669; color: #ffffff; }
+      .btn-emerald:hover { background: #047857; }
+      .btn-sky { background: #0369a1; color: #ffffff; }
+      .btn-sky:hover { background: #075985; }
+      .btn-sky-soft { background: #f0f9ff; color: #0c4a6e; border-color: #7dd3fc; }
+      .btn-sky-soft:hover { background: #e0f2fe; }
+      .btn-danger-soft { background: #fef2f2; color: #dc2626; }
+      .btn-danger-soft:hover { background: #fee2e2; }
+
+      /* Badges */
+      .badge-ok { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; padding: 0.25rem 0.625rem; border-radius: 0.5rem; font-size: 0.75rem; font-weight: 500; display: inline-block; }
+      .badge-pending { background: #ffe4e6; color: #9f1239; border: 1px solid #fecdd3; padding: 0.25rem 0.625rem; border-radius: 0.5rem; font-size: 0.75rem; font-weight: 500; display: inline-block; }
+
+      /* Grids & Utilities */
+      .grid-kpi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+      @media (min-width: 1024px) { .grid-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; } }
+
+      .grid-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+      @media (min-width: 640px) { .grid-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (min-width: 1024px) { .grid-form { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+      .col-span-2-sm { grid-column: span 1; }
+      @media (min-width: 640px) { .col-span-2-sm { grid-column: span 2; } }
+
+      .grid-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+      @media (min-width: 1280px) { .grid-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+      .grid-turns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.625rem; }
+      @media (min-width: 640px) { .grid-turns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (min-width: 1024px) { .grid-turns { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+      .profile-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; text-align: left; width: 100%; }
+      @media (min-width: 640px) { .profile-metrics { width: auto; gap: 1rem; text-align: right; } }
+
+      .hidden { display: none !important; }
+      .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+      /* Editable table */
+      .table-wrap { overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; }
+      .contracts-table { width: 100%; border-collapse: collapse; text-align: left; min-width: 2650px; }
+      .contracts-table th { background: rgba(243,244,246,.85); color: #4b5563; font-size: 12px; letter-spacing: 0.02em; font-weight: 500; padding: 0.75rem 0.625rem; border-bottom: 1px solid #e5e7eb; }
+      .contracts-table td { padding: 0.5rem; border-bottom: 1px solid #f3f4f6; vertical-align: top; font-size: 0.875rem; font-weight: 400; }
+      .contracts-table tr:hover td { background: rgba(255, 241, 242, 0.3); }
+      .editable-cell { background: transparent; border: 1px solid transparent; border-radius: 0.5rem; padding: 0.35rem 0.5rem; transition: all 0.15s; font-weight: 400; }
+      .editable-cell:hover { background: #fff0f3; }
+      .editable-cell:focus { background: #ffffff; border-color: #f43f5e; outline: none; }
+
+      /* Modals & Toast */
+      .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+      .modal-box { background: #ffffff; border-radius: 1rem; width: 100%; box-shadow: 0 25px 50px -12px rgba(0,0,0,.25); border: 1px solid #fecdd3; }
+      .toast { position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 60; background: #111827; color: #ffffff; padding: 0.75rem 1rem; border-radius: 0.75rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,.2); display: flex; align-items: center; gap: 0.625rem; font-size: 0.875rem; font-weight: 400; transition: all 0.3s; pointer-events: none; }
+      .toast.hide { opacity: 0; transform: translateY(3rem); }
+      .toast.show { opacity: 1; transform: translateY(0); }
+
+      /* Elegant Event Title */
+      .event-coordination-title {
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 400;
+        font-size: 1.35rem;
+        line-height: 1.35;
+        letter-spacing: 0.015em;
+        color: #3f2329;
+      }
+      @media (min-width: 640px) { .event-coordination-title { font-size: 1.65rem; } }
+    </style>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-inner">
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;user-select:none;">
+            <span class="font-brand brand-title">BACH</span>
+            <span class="font-brand brand-sub">Studio</span>
+          </div>
+          <p class="brand-caption">Gestión de Contratos</p>
+        </div>
+      </div>
+    </header>
+
+    <main id="appRoot" class="container-main"></main>
+
+    <footer style="max-width:80rem;width:100%;margin:0 auto;padding:1.5rem 1rem;text-align:center;font-size:0.75rem;color:#9ca3af;">
+      BACH Studio © 2026 — Gestión de Contratos
+    </footer>
+
+    <div id="toastBox" class="toast hide" aria-live="polite">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+      <span id="toastText"></span>
+    </div>
+
+    <div id="modalContainer"></div>
+
+    <script id="bachInitialSeedJson" type="application/json">{"clientas":[{"id":"cli-1796024005438","nombre":"Magarita Sanchez","fotoPerfil":"","expoContrato":"Expo me Caso","numeroContrato":"123","telefono":"578590667","paquete":"Elite","totalPaquete":14800,"apartado":3700,"fechaEvento":"2026-12-05","domicilioEvento":"Cuernavaca Morelos","citaPruebaMyP":"2026-11-03","citaFacial":"2026-12-02","maquillista":"Angelica Tapia","estilista":"Chistian","comentarios":"Piel Seca, Cabello corto y delgado","pagosParciales":[{"monto":6800,"fecha":"2026-11-28","formaPago":"Transferencia"},{"monto":500,"fecha":"2026-12-04","formaPago":"Efectivo"}],"chicasLindas":[{"nombre":"Chica Linda #1","costo":0,"apartado":0,"fechaPago":"","pagosParciales":[{"monto":0,"fecha":"","formaPago":"Efectivo"}]}],"viaticos":{"monto":2500,"fechaPago":"2026-12-02","liquidado":true},"horarioEvento":"02:00","horaTerminoMyP":"13:00","citaEquipoFecha":"2026-12-05","citaEquipoHora":"08:00","coord":{"equipos":[{"nombre":"E1","turnos":[{"maquillista":"Martha","peinador":"Rosa","horaInicio":"08:00","horaFin":"08:40","con":"Mamá"},{"maquillista":"Martha","peinador":"Rosa","horaInicio":"08:45","horaFin":"09:30","con":"Hermana"},{"maquillista":"Martha","peinador":"Rosa","horaInicio":"10:00","horaFin":"10:40","con":"Hermana"}]},{"nombre":"E2","turnos":[{"maquillista":"Arturo","peinador":"Isabel","horaInicio":"08:00","horaFin":"","con":"Suegra"},{"maquillista":"Arturo","peinador":"Isabel","horaInicio":"09:10","horaFin":"09:45","con":"Dama"}]}],"novio":{"arregla":true,"persona":"Arturo","hora":"11:45"},"observaciones":"falta por liquidar 3,800 pesos, pagan con TRANSFERENCIA,"}}],"listasGuardadas":[]}</script>
+
+    <script id="bachPortableBundle">
+      (() => {
+        const STORAGE_CLIENTS = "bach_studio_contratos_novia_chicas_v1";
+        const STORAGE_LISTS = "bach_studio_listas_novias_guardadas_v1";
+        const SESSION_ADMIN = "bach_studio_admin_v1";
+        const ADMIN_PASS = "BACH2026";
+        const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+        const PERSONAS_INICIO = ["Novia", "Mamá", "Hermana", "Dama", "Suegra", "Abuela", "Amiga", "Familiar"];
+        const PERSONAS_CONT = ["Mamá", "Suegra", "Hermana", "Dama", "Abuela", "Familiar", "Amiga"];
+
+        const DEMO_CLIENTAS = [
+          {
+            id: "cli-1",
+            nombre: "Daniela Morales",
+            fotoPerfil: "",
+            expoContrato: "Expo me Caso",
+            numeroContrato: "SB-2026-089",
+            telefono: "55 4120 8890",
+            paquete: "Elite",
+            totalPaquete: 32000,
+            apartado: 7000,
+            fechaEvento: "2026-12-05",
+            domicilioEvento: "Av. Insurgentes Sur 1450, Del Valle, CDMX",
+            citaPruebaMyP: "2026-11-28",
+            citaFacial: "2026-12-01",
+            maquillista: "Valeria Cruz",
+            estilista: "Ricardo Solís",
+            comentarios: "Piel sensible, maquillaje luminoso y recogido clásico.",
+            horarioEvento: "14:00",
+            horaTerminoMyP: "12:30",
+            citaEquipoFecha: "2026-12-05",
+            citaEquipoHora: "06:45",
+            pagosParciales: [
+              { monto: 10000, fecha: "2026-11-10", formaPago: "Transferencia" },
+              { monto: 15000, fecha: "2026-11-22", formaPago: "Tarjeta de Crédito" }
+            ],
+            chicasLindas: [
+              { nombre: "Chica Linda #1 (Dama)", costo: 2500, apartado: 1000, fechaPago: "2026-11-15", pagosParciales: [{ monto: 1500, fecha: "2026-11-24", formaPago: "Efectivo" }] },
+              { nombre: "Chica Linda #2 (Mamá Novia)", costo: 2500, apartado: 500, fechaPago: "2026-11-15", pagosParciales: [{ monto: 1000, fecha: "2026-11-24", formaPago: "Transferencia" }] }
+            ],
+            viaticos: { monto: 0, fechaPago: "", liquidado: false },
+            coord: { equipos: [], novio: { arregla: false, persona: "", hora: "" }, observaciones: "" }
+          },
+          {
+            id: "cli-2",
+            nombre: "Natalia Herrera",
+            fotoPerfil: "",
+            expoContrato: "Expo TuBoda",
+            numeroContrato: "SB-2026-094",
+            telefono: "55 7890 3312",
+            paquete: "Fashion",
+            totalPaquete: 22000,
+            apartado: 5000,
+            fechaEvento: "2027-01-16",
+            domicilioEvento: "Hacienda de la Escalera 88, Naucalpan, Edo. Méx.",
+            citaPruebaMyP: "2026-12-20",
+            citaFacial: "2027-01-06",
+            maquillista: "Sofía Ramírez",
+            estilista: "Camila Peña",
+            comentarios: "Incluye retoque de noche para 2 damas.",
+            horarioEvento: "16:00",
+            horaTerminoMyP: "14:00",
+            citaEquipoFecha: "2027-01-16",
+            citaEquipoHora: "08:30",
+            pagosParciales: [{ monto: 6000, fecha: "2026-11-18", formaPago: "Efectivo" }],
+            chicasLindas: [{ nombre: "Chica Linda #1", costo: 2000, apartado: 500, fechaPago: "2026-11-18", pagosParciales: [{ monto: 0, fecha: "", formaPago: "Efectivo" }] }],
+            viaticos: { monto: 0, fechaPago: "", liquidado: false },
+            coord: { equipos: [], novio: { arregla: false, persona: "", hora: "" }, observaciones: "" }
+          }
+        ];
+
+        function todayISO() {
+          const d = new Date();
+          return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+        }
+
+        function formatMXN(val) {
+          return new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", minimumFractionDigits: 2 }).format(parseFloat(String(val ?? 0)) || 0);
+        }
+
+        function getInitials(name) {
+          const clean = (name || "").trim();
+          if (!clean) return "BS";
+          const parts = clean.split(/\s+/).filter(Boolean);
+          return parts.length === 1 ? parts[0].slice(0, 2).toUpperCase() : (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+
+        function mapsUrl(addr) {
+          const clean = (addr || "").trim();
+          return clean ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(clean) : "https://www.google.com/maps";
+        }
+
+        function escHtml(str) {
+          return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        }
+
+        function totalPagadoNovia(c) {
+          const ap = parseFloat(String(c.apartado)) || 0;
+          const parc = (c.pagosParciales || []).reduce((acc, p) => acc + (parseFloat(String(p.monto)) || 0), 0);
+          return ap + parc;
+        }
+
+        function calcSaldo(total, pagado) {
+          const t = parseFloat(String(total)) || 0;
+          const p = parseFloat(String(pagado)) || 0;
+          const rest = t - p;
+          if (t > 0 && rest <= 0) {
+            return {
+              liquidado: true,
+              restante: 0,
+              etiqueta: rest < 0 ? `Saldo cubierto en su totalidad (a favor ${formatMXN(Math.abs(rest))})` : "Saldo cubierto en su totalidad ($0.00)"
+            };
+          }
+          return {
+            liquidado: false,
+            restante: Math.max(0, rest),
+            etiqueta: "Por liquidar: " + formatMXN(Math.max(0, rest))
+          };
+        }
+
+        function calcChica(ch) {
+          const costo = parseFloat(String(ch.costo)) || 0;
+          const apartado = parseFloat(String(ch.apartado)) || 0;
+          const parciales = (ch.pagosParciales || []).reduce((acc, p) => acc + (parseFloat(String(p.monto)) || 0), 0);
+          const abonado = apartado + parciales;
+          return { costo, apartado, parciales, abonado, estado: calcSaldo(costo, abonado) };
+        }
+
+        function calcChicasResumen(lista) {
+          const arr = lista || [];
+          const totalPaquetes = arr.reduce((acc, ch) => acc + (parseFloat(String(ch.costo)) || 0), 0);
+          const totalAbonado = arr.reduce((acc, ch) => acc + calcChica(ch).abonado, 0);
+          return { cantidad: arr.length, totalPaquetes, totalAbonado, estado: calcSaldo(totalPaquetes, totalAbonado) };
+        }
+
+        function formatViaticos(c) {
+          const v = c.viaticos;
+          const monto = parseFloat(String(v?.monto ?? 0)) || 0;
+          return monto ? `${formatMXN(monto)} · ${v?.liquidado ? "Liquidado" : "Por liquidar"}${v?.fechaPago ? " · Pago: " + v.fechaPago : ""}` : "—";
+        }
+
+        function formatFechaLarga(iso) {
+          if (!iso) return "";
+          const d = new Date(iso + "T12:00:00");
+          return isNaN(d.getTime()) ? iso : d.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+        }
+
+        function formatFechaCorta(iso) {
+          if (!iso) return "";
+          const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+          if (!m) return iso;
+          const mes = MESES[parseInt(m[2], 10) - 1];
+          return mes ? `${m[3]} ${mes} ${m[1]}` : iso;
+        }
+
+        function formatHora12(hhmm) {
+          if (!hhmm) return "";
+          const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm.trim());
+          if (!m) return hhmm;
+          let h = parseInt(m[1], 10);
+          const min = m[2];
+          if (isNaN(h) || h < 0 || h > 23) return hhmm;
+          const period = h >= 12 ? "pm" : "am";
+          h = h % 12;
+          if (h === 0) h = 12;
+          return `${String(h).padStart(2, "0")}:${min} ${period}`;
+        }
+
+        function buildEventHeader(c) {
+          const nombre = (c.nombre || "").trim() || "Sin nombre";
+          const fecha = formatFechaCorta(c.fechaEvento) || "Sin fecha";
+          const hora = formatHora12(c.citaEquipoHora) || "Por definir";
+          return {
+            tituloPrincipal: `Coordinación de Evento de ${nombre} · ${fecha} · ${hora}`,
+            nombreNovia: nombre,
+            fechaTexto: fecha,
+            horarioInicioTexto: hora
+          };
+        }
+
+        function normalizeCoord(c) {
+          const raw = c.coord || { equipos: [], novio: { arregla: false, persona: "", hora: "" }, observaciones: "" };
+          return {
+            equipos: (raw.equipos || []).map(eq => ({
+              nombre: eq.nombre || "Equipo",
+              turnos: Array.isArray(eq.turnos) && eq.turnos.length > 0
+                ? eq.turnos.map(t => ({
+                    maquillista: t.maquillista || "",
+                    peinador: t.peinador || "",
+                    horaInicio: t.horaInicio || "",
+                    horaFin: t.horaFin || "",
+                    con: t.con || "Novia"
+                  }))
+                : [{ maquillista: "", peinador: "", horaInicio: "", horaFin: "", con: "Novia" }]
+            })),
+            novio: {
+              arregla: !!raw.novio?.arregla,
+              persona: raw.novio?.persona || "",
+              hora: raw.novio?.hora || ""
+            },
+            observaciones: raw.observaciones || ""
+          };
+        }
+
+        function normalizeClient(raw) {
+          const pagos = Array.isArray(raw.pagosParciales) && raw.pagosParciales.length > 0
+            ? raw.pagosParciales.map(p => ({ monto: parseFloat(p?.monto ?? 0) || 0, fecha: p?.fecha || "", formaPago: p?.formaPago || "Efectivo" }))
+            : [{ monto: 0, fecha: "", formaPago: "Efectivo" }];
+          const chicas = Array.isArray(raw.chicasLindas)
+            ? raw.chicasLindas.map((ch, idx) => ({
+                nombre: ch?.nombre || `Chica Linda #${idx + 1}`,
+                costo: parseFloat(ch?.costo ?? 0) || 0,
+                apartado: parseFloat(ch?.apartado ?? 0) || 0,
+                fechaPago: ch?.fechaPago || "",
+                pagosParciales: Array.isArray(ch?.pagosParciales) && ch.pagosParciales.length > 0
+                  ? ch.pagosParciales.map(cp => ({ monto: parseFloat(cp?.monto ?? 0) || 0, fecha: cp?.fecha || "", formaPago: cp?.formaPago || "Efectivo" }))
+                  : [{ monto: 0, fecha: "", formaPago: "Efectivo" }]
+              }))
+            : [];
+          return {
+            id: raw.id || `cli-${Date.now()}`,
+            nombre: raw.nombre || "",
+            fotoPerfil: raw.fotoPerfil || "",
+            expoContrato: raw.expoContrato || "Expo me Caso",
+            numeroContrato: raw.numeroContrato || "",
+            telefono: raw.telefono || "",
+            paquete: raw.paquete || "Elite",
+            totalPaquete: parseFloat(raw.totalPaquete ?? 0) || 0,
+            apartado: parseFloat(raw.apartado ?? 0) || 0,
+            fechaEvento: raw.fechaEvento || "",
+            domicilioEvento: raw.domicilioEvento || "",
+            citaPruebaMyP: raw.citaPruebaMyP || "",
+            citaFacial: raw.citaFacial || "",
+            maquillista: raw.maquillista || "",
+            estilista: raw.estilista || "",
+            comentarios: raw.comentarios || "",
+            pagosParciales: pagos,
+            chicasLindas: chicas,
+            viaticos: {
+              monto: parseFloat(raw.viaticos?.monto ?? 0) || 0,
+              fechaPago: raw.viaticos?.fechaPago || "",
+              liquidado: !!raw.viaticos?.liquidado
+            },
+            horarioEvento: raw.horarioEvento || "",
+            horaTerminoMyP: raw.horaTerminoMyP || "",
+            citaEquipoFecha: raw.citaEquipoFecha || "",
+            citaEquipoHora: raw.citaEquipoHora || "",
+            coord: normalizeCoord(raw)
+          };
+        }
+
+        function emptyForm() {
+          return {
+            nombre: "",
+            expoContrato: "Expo me Caso",
+            numeroContrato: "",
+            telefono: "",
+            paquete: "Elite",
+            totalPaquete: "",
+            apartado: "",
+            fechaEvento: "",
+            domicilioEvento: "",
+            citaPruebaMyP: "",
+            citaFacial: "",
+            maquillista: "",
+            estilista: "",
+            comentarios: "",
+            viaticoMonto: "",
+            viaticoFecha: "",
+            viaticoLiquidado: false,
+            pagosParciales: [
+              { monto: "", fecha: "", formaPago: "Efectivo" },
+              { monto: "", fecha: "", formaPago: "Efectivo" }
+            ],
+            chicasLindas: [
+              { nombre: "Chica Linda #1", costo: "", apartado: "", fechaPago: "", pagosParciales: [{ monto: "", fecha: "", formaPago: "Efectivo" }] }
+            ]
+          };
+        }
+
+        function readSeed() {
+          try {
+            const raw = document.getElementById("bachInitialSeedJson")?.textContent;
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && typeof parsed === "object") return parsed;
+            }
+          } catch {}
+          return {};
+        }
+
+        function loadInitialClients() {
+          const seed = readSeed();
+          try {
+            const raw = localStorage.getItem(STORAGE_CLIENTS);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed) && parsed.length > 0) return parsed.map(normalizeClient);
+              if (Array.isArray(seed.clientas) && seed.clientas.length > 0) return seed.clientas.map(normalizeClient);
+              if (Array.isArray(parsed)) return parsed.map(normalizeClient);
+            }
+          } catch {}
+          return (Array.isArray(seed.clientas) && seed.clientas.length > 0 ? seed.clientas : DEMO_CLIENTAS).map(normalizeClient);
+        }
+
+        function loadInitialLists() {
+          const seed = readSeed();
+          try {
+            const raw = localStorage.getItem(STORAGE_LISTS);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed)) return parsed;
+            }
+          } catch {}
+          return Array.isArray(seed.listasGuardadas) ? seed.listasGuardadas : [];
+        }
+
+        const state = {
+          clientas: loadInitialClients(),
+          listasGuardadas: loadInitialLists(),
+          isAdmin: (() => { try { return sessionStorage.getItem(SESSION_ADMIN) === "1"; } catch { return false; } })(),
+          adminToolsExpanded: false,
+          formMinimized: false,
+          editingId: null,
+          fotoPerfil: "",
+          form: emptyForm(),
+          vistaActual: "tarjetas",
+          selectedAdminId: null,
+          expandedCards: {},
+          filters: { busqueda: "", paquete: "ALL", expo: "ALL", saldo: "ALL", orden: "recientes" }
+        };
+        state.selectedAdminId = state.clientas[0]?.id ?? null;
+
+        function persist() {
+          try { localStorage.setItem(STORAGE_CLIENTS, JSON.stringify(state.clientas)); } catch {}
+          try { localStorage.setItem(STORAGE_LISTS, JSON.stringify(state.listasGuardadas)); } catch {}
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+          const box = document.getElementById("toastBox");
+          const txt = document.getElementById("toastText");
+          if (!box || !txt) return;
+          txt.textContent = msg;
+          box.classList.remove("hide");
+          box.classList.add("show");
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            box.classList.remove("show");
+            box.classList.add("hide");
+          }, 3000);
+        }
+
+        function triggerDownload(data, filename, mime) {
+          const blob = data instanceof Blob ? data : new Blob([data], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          a.rel = "noopener";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 15000);
+        }
+
+        function sanitizeSlug(str) {
+          return String(str || "Lista")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^A-Za-z0-9_-]+/g, "_")
+            .replace(/^_+|_+$/g, "")
+            .slice(0, 60) || "Lista";
+        }
+
+        function buildCSV(lista) {
+          const headers = [
+            "Novia", "Expo", "No. Contrato", "Telefono", "Paquete", "Precio Paquete", "Apartado",
+            "Pagos Parciales", "Total Pagado", "Saldo Liquidado", "Cant Chicas Lindas",
+            "Detalle Chicas Lindas", "Saldo Chicas Lindas", "Fecha Evento", "Domicilio",
+            "Google Maps", "Prueba MyP", "Cita Facial", "Maquillista", "Estilista",
+            "Comentarios", "Viaticos", "Viaticos Estado", "Viaticos Fecha Pago"
+          ];
+          const rows = lista.map(c => {
+            const tot = parseFloat(String(c.totalPaquete)) || 0;
+            const ap = parseFloat(String(c.apartado)) || 0;
+            const pag = totalPagadoNovia(c);
+            const sal = calcSaldo(tot, pag);
+            const parcs = (c.pagosParciales || []).map((p, idx) =>
+              `Pago ${idx + 1}: $${(parseFloat(String(p.monto)) || 0).toFixed(2)} | ${p.fecha || "s/f"} | ${p.formaPago || "Efectivo"}`
+            ).join(" ; ");
+            const chicas = c.chicasLindas || [];
+            const resCh = calcChicasResumen(chicas);
+            const detCh = chicas.map((ch, idx) => {
+              const info = calcChica(ch);
+              return `${ch.nombre || "Chica " + (idx + 1)} [Costo: $${info.costo.toFixed(2)}, Apartado: $${info.apartado.toFixed(2)}, Estado: ${info.estado.etiqueta}]`;
+            }).join(" | ");
+            return [
+              c.nombre, c.expoContrato, c.numeroContrato, c.telefono, c.paquete,
+              tot.toFixed(2), ap.toFixed(2), parcs, pag.toFixed(2), sal.etiqueta,
+              chicas.length, detCh, resCh.estado.etiqueta, c.fechaEvento, c.domicilioEvento,
+              mapsUrl(c.domicilioEvento), c.citaPruebaMyP, c.citaFacial, c.maquillista, c.estilista,
+              c.comentarios, c.viaticos?.monto || 0, c.viaticos?.liquidado ? "Liquidado" : "Pendiente", c.viaticos?.fechaPago || ""
+            ].map(cell => {
+              let v = String(cell ?? "");
+              if (/^(=|@|[+\-](?![\d\s]))/.test(v)) v = "'" + v;
+              return '"' + v.replace(/"/g, '""') + '"';
+            }).join(",");
+          });
+          return "\uFEFF" + [headers.join(","), ...rows].join("\n");
+        }
+
+        function wrapCanvasText(ctx, text, maxWidth) {
+          const lines = [];
+          String(text || "").split("\n").forEach(paragraph => {
+            let current = "";
+            paragraph.split(/\s+/).filter(Boolean).forEach(word => {
+              const candidate = current ? current + " " + word : word;
+              if (current && ctx.measureText(candidate).width > maxWidth) {
+                lines.push(current);
+                current = word;
+              } else if (!current && ctx.measureText(word).width > maxWidth) {
+                let chunk = "";
+                for (const ch of word) {
+                  if (chunk && ctx.measureText(chunk + ch).width > maxWidth) {
+                    lines.push(chunk);
+                    chunk = ch;
+                  } else {
+                    chunk += ch;
+                  }
+                }
+                current = chunk;
+              } else {
+                current = candidate;
+              }
+            });
+            lines.push(current);
+          });
+          return lines;
+        }
+
+        function drawCoordinationSheet(ctx, c, width, paint) {
+          const coord = normalizeCoord(c);
+          const { tituloPrincipal } = buildEventHeader(c);
+          const pad = 40;
+          const innerW = width - pad * 2;
+          let y = 0;
+
+          const setFont = (weight, size, family = '"Plus Jakarta Sans", Arial, sans-serif') => {
+            ctx.font = `${weight} ${size}px ${family}`;
+          };
+          const box = (x, top, w, h, fill, stroke) => {
+            if (!paint) return;
+            ctx.fillStyle = fill;
+            ctx.fillRect(x, top, w, h);
+            if (stroke) {
+              ctx.strokeStyle = stroke;
+              ctx.lineWidth = 1.5;
+              ctx.strokeRect(x, top, w, h);
+            }
+          };
+          const text = (str, x, top, color) => {
+            if (!paint) return;
+            ctx.fillStyle = color;
+            ctx.fillText(str, x, top);
+          };
+          const textWrap = (str, x, top, maxW, lineH, color) => {
+            const lines = wrapCanvasText(ctx, str, maxW);
+            lines.forEach((ln, idx) => text(ln, x, top + idx * lineH, color));
+            return lines.length * lineH;
+          };
+
+          ctx.textBaseline = "top";
+          ctx.textAlign = "left";
+
+          box(0, 0, width, 114, "#E5E7EB");
+          setFont("900", 42, '"Montserrat", Arial, sans-serif');
+          text("BACH", pad, 18, "#000000");
+          setFont("300", 25, '"Montserrat", Arial, sans-serif');
+          text("Studio", pad + 142, 29, "#000000");
+          setFont("400", 19);
+          text("Coordinación de horarios y del evento", pad, 75, "#374151");
+
+          y = 136;
+          setFont("400", 27, 'Georgia, "Times New Roman", serif');
+          const titleH = wrapCanvasText(ctx, tituloPrincipal, innerW - 32).length * 36 + 26;
+          box(pad, y, innerW, titleH, "#FFF1F2", "#FECDD3");
+          textWrap(tituloPrincipal, pad + 16, y + 13, innerW - 32, 36, "#3F2329");
+          y += titleH + 18;
+
+          const infoPairs = [
+            ["Novia", c.nombre || "—"],
+            ["Fecha del evento", formatFechaLarga(c.fechaEvento) || "—"],
+            ["Domicilio", c.domicilioEvento || "—"],
+            ["Teléfono / Contrato", [c.telefono, c.numeroContrato].filter(Boolean).join(" · ") || "—"]
+          ];
+          const colW = (innerW - 20) / 2;
+          for (let i = 0; i < infoPairs.length; i += 2) {
+            const pair = infoPairs.slice(i, i + 2);
+            setFont("400", 20);
+            const rowH = Math.max(...pair.map(p => 36 + wrapCanvasText(ctx, p[1], colW - 28).length * 27 + 12));
+            pair.forEach((p, idx) => {
+              const x = pad + idx * (colW + 20);
+              box(x, y, colW, rowH, "#F9FAFB", "#E5E7EB");
+              setFont("400", 14);
+              text(p[0], x + 14, y + 12, "#6B7280");
+              setFont("400", 20);
+              textWrap(p[1], x + 14, y + 36, colW - 28, 27, "#111827");
+            });
+            y += rowH + 14;
+          }
+
+          y += 8;
+          setFont("500", 24);
+          text("Coordinación de horarios", pad, y, "#0C4A6E");
+          y += 38;
+
+          const schedPairs = [
+            ["Horario de comienzo", formatHora12(c.horarioEvento) || "—"],
+            ["Horario Termina Arreglos", formatHora12(c.horaTerminoMyP) || "—"],
+            ["Cita Equipo BACH día:", formatFechaCorta(c.citaEquipoFecha) || "—"],
+            ["Cita Equipo BACH hora:", formatHora12(c.citaEquipoHora) || "—"]
+          ];
+          for (let i = 0; i < schedPairs.length; i += 2) {
+            const pair = schedPairs.slice(i, i + 2);
+            setFont("400", 20);
+            const rowH = Math.max(...pair.map(p => 36 + wrapCanvasText(ctx, p[1], colW - 28).length * 27 + 12));
+            pair.forEach((p, idx) => {
+              const x = pad + idx * (colW + 20);
+              box(x, y, colW, rowH, "#E0F2FE", "#BAE6FD");
+              setFont("400", 14);
+              text(p[0], x + 14, y + 12, "#075985");
+              setFont("400", 20);
+              textWrap(p[1], x + 14, y + 36, colW - 28, 27, "#111827");
+            });
+            y += rowH + 14;
+          }
+
+          y += 12;
+          setFont("500", 24);
+          text(`Equipos — ${c.nombre || "Novia"} (${formatFechaCorta(c.fechaEvento) || "Sin fecha"})`, pad, y, "#111827");
+          y += 38;
+
+          const cols = [["Equipo", 150], ["Maquillista", 180], ["Peinadora", 180], ["Horario", 220]];
+          cols.push(["Comienza / Continúan con", innerW - cols.reduce((acc, col) => acc + col[1], 0)]);
+          box(pad, y, innerW, 44, "#1F2937");
+          setFont("400", 17);
+          let cx = pad;
+          cols.forEach(col => {
+            text(col[0], cx + 10, y + 12, "#FFFFFF");
+            cx += col[1];
+          });
+          y += 44;
+
+          const teamBlocks = coord.equipos.map((eq, eIdx) => ({
+            nombre: eq.nombre || `Equipo ${eIdx + 1}`,
+            rows: eq.turnos.map((t, tIdx) => [
+              tIdx ? "" : (eq.nombre || "—"),
+              t.maquillista || "—",
+              t.peinador || "—",
+              [formatHora12(t.horaInicio), formatHora12(t.horaFin)].filter(Boolean).join(" – ") || "—",
+              (tIdx ? "Continúan con: " : "Comienza con: ") + (t.con || "—")
+            ])
+          }));
+
+          if (!teamBlocks.length) {
+            box(pad, y, innerW, 52, "#F9FAFB", "#E5E7EB");
+            setFont("400", 18);
+            text("Sin equipos asignados", pad + 14, y + 15, "#6B7280");
+            y += 52;
+          } else {
+            teamBlocks.forEach((team, teamIdx) => {
+              box(pad, y, innerW, 40, "#E0F2FE", "#BAE6FD");
+              setFont("500", 18);
+              text(`Equipo ${teamIdx + 1} · ${team.nombre}`, pad + 12, y + 11, "#075985");
+              y += 40;
+              team.rows.forEach((cells, rowIdx) => {
+                setFont("400", 18);
+                const rowH = Math.max(...cells.map((cell, idx) => wrapCanvasText(ctx, cell, cols[idx][1] - 20).length)) * 25 + 18;
+                box(pad, y, innerW, rowH, rowIdx % 2 ? "#F9FAFB" : "#FFFFFF", "#D1D5DB");
+                let x = pad;
+                cells.forEach((cell, idx) => {
+                  textWrap(cell, x + 10, y + 9, cols[idx][1] - 20, 25, "#111827");
+                  if (idx && paint) {
+                    ctx.strokeStyle = "#E5E7EB";
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                    ctx.lineTo(x, y + rowH);
+                    ctx.stroke();
+                  }
+                  x += cols[idx][1];
+                });
+                y += rowH;
+              });
+              y += 16;
+            });
+          }
+
+          y += 22;
+          setFont("500", 24);
+          text("Novio", pad, y, "#111827");
+          y += 36;
+          const novioTxt = coord.novio.arregla
+            ? `Sí se arregla · Lo arregla: ${coord.novio.persona || "—"} · Horario: ${formatHora12(coord.novio.hora) || "—"}`
+            : "No se arregla al novio";
+          setFont("400", 19);
+          const novioH = wrapCanvasText(ctx, novioTxt, innerW - 28).length * 26 + 22;
+          box(pad, y, innerW, novioH, coord.novio.arregla ? "#E0F2FE" : "#F9FAFB", coord.novio.arregla ? "#BAE6FD" : "#E5E7EB");
+          textWrap(novioTxt, pad + 14, y + 11, innerW - 28, 26, "#111827");
+          y += novioH + 22;
+
+          setFont("500", 24);
+          text("Observaciones", pad, y, "#111827");
+          y += 36;
+          const obsTxt = coord.observaciones || "Sin observaciones";
+          setFont("400", 19);
+          const obsH = wrapCanvasText(ctx, obsTxt, innerW - 28).length * 26 + 22;
+          box(pad, y, innerW, obsH, "#FFF5F7", "#FECDD3");
+          textWrap(obsTxt, pad + 14, y + 11, innerW - 28, 26, "#111827");
+          y += obsH + 24;
+
+          setFont("400", 14);
+          text("BACH Studio · Generado el " + new Date().toLocaleDateString("es-MX") + " · Hoja de coordinación para consulta del equipo", pad, y, "#9CA3AF");
+          return y + 48;
+        }
+
+        async function ensureSheetFonts() {
+          try {
+            if (document.fonts?.ready) {
+              await Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 2000))]);
+            }
+          } catch {}
+        }
+
+        async function renderCoordinationCanvas(c) {
+          await ensureSheetFonts();
+          const probe = document.createElement("canvas").getContext("2d");
+          if (!probe) throw new Error("Canvas no disponible");
+          const h = Math.ceil(drawCoordinationSheet(probe, c, 1240, false));
+          const canvas = document.createElement("canvas");
+          canvas.width = 1240;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) throw new Error("Canvas no disponible");
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, 1240, h);
+          drawCoordinationSheet(ctx, c, 1240, true);
+          return canvas;
+        }
+
+        function canvasToPdfBlob(canvas) {
+          const bin = atob(canvas.toDataURL("image/jpeg", 0.92).split(",")[1]);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const w = +(canvas.width * 0.48).toFixed(2);
+          const h = +(canvas.height * 0.48).toFixed(2);
+          const enc = new TextEncoder();
+          const chunks = [];
+          const offsets = [];
+          let pos = 0;
+          const push = item => {
+            const buf = typeof item === "string" ? enc.encode(item) : item;
+            chunks.push(buf);
+            pos += buf.length;
+          };
+          push("%PDF-1.4\n");
+          offsets[1] = pos; push("1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n");
+          offsets[2] = pos; push("2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n");
+          offsets[3] = pos; push(`3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>endobj\n`);
+          offsets[4] = pos; push(`4 0 obj<</Type/XObject/Subtype/Image/Width ${canvas.width}/Height ${canvas.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${bytes.length}>>stream\n`);
+          push(bytes);
+          push("\nendstream\nendobj\n");
+          const streamCmd = `q ${w} 0 0 ${h} 0 0 cm /Im0 Do Q`;
+          offsets[5] = pos; push(`5 0 obj<</Length ${streamCmd.length}>>stream\n${streamCmd}\nendstream\nendobj\n`);
+          const xrefPos = pos;
+          push("xref\n0 6\n0000000000 65535 f \n" + [1, 2, 3, 4, 5].map(i => String(offsets[i]).padStart(10, "0") + " 00000 n \n").join("") + `trailer<</Size 6/Root 1 0 R>>\nstartxref\n${xrefPos}\n%%EOF`);
+          return new Blob(chunks, { type: "application/pdf" });
+        }
+
+        async function exportCoordPNG(c) {
+          const canvas = await renderCoordinationCanvas(c);
+          canvas.toBlob(blob => {
+            if (blob) {
+              triggerDownload(blob, sanitizeSlug("Coordinacion_" + (c.nombre || "Evento")) + "_" + todayISO() + ".png", "image/png");
+              showToast("Captura PNG descargada");
+            }
+          }, "image/png");
+        }
+
+        async function exportCoordPDF(c) {
+          const canvas = await renderCoordinationCanvas(c);
+          triggerDownload(canvasToPdfBlob(canvas), sanitizeSlug("Coordinacion_" + (c.nombre || "Evento")) + "_" + todayISO() + ".pdf", "application/pdf");
+          showToast("Descarga en PDF completada");
+        }
+
+        async function shareCoord(c) {
+          const canvas = await renderCoordinationCanvas(c);
+          const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+          if (!blob) return;
+          const filename = sanitizeSlug("Coordinacion_" + (c.nombre || "Evento")) + "_" + todayISO() + ".png";
+          const file = new File([blob], filename, { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({ files: [file], title: `Coordinación de Evento de ${c.nombre || "Novia"}` });
+              return;
+            } catch (err) {
+              if (err instanceof Error && err.name === "AbortError") return;
+            }
+          }
+          triggerDownload(blob, filename, "image/png");
+          showToast("Imagen PNG descargada: adjúntala para compartir");
+        }
+
+        function downloadPortableHTML() {
+          try {
+            const payload = JSON.stringify({ clientas: state.clientas, listasGuardadas: state.listasGuardadas })
+              .replace(/</g, "\\u003c")
+              .replace(/>/g, "\\u003e")
+              .replace(/\u2028/g, "\\u2028")
+              .replace(/\u2029/g, "\\u2029");
+            const clone = document.documentElement.cloneNode(true);
+            const rootEl = clone.querySelector("#appRoot");
+            if (rootEl) rootEl.innerHTML = "";
+            const modalEl = clone.querySelector("#modalContainer");
+            if (modalEl) modalEl.innerHTML = "";
+            const toastEl = clone.querySelector("#toastBox");
+            if (toastEl) {
+              toastEl.classList.remove("show");
+              toastEl.classList.add("hide");
+            }
+            const seedEl = clone.querySelector("#bachInitialSeedJson");
+            if (seedEl) seedEl.textContent = payload;
+            const htmlOut = "<!doctype html>\n" + clone.outerHTML;
+            triggerDownload(htmlOut, `BACH_Studio_Contratos_${todayISO()}.html`, "text/html;charset=utf-8;");
+            showToast("Archivo HTML descargado — ábrelo en cualquier navegador web");
+          } catch {
+            showToast("No se pudo generar el archivo HTML descargable");
+          }
+        }
+
+        function parseManualTime(raw) {
+          const clean = String(raw || "").trim().toLowerCase().replace(/\./g, "").replace(/\s+/g, " ");
+          if (!clean) return "";
+          const m = /^(\d{1,2})(?::(\d{1,2}))?\s*(am|pm|a|p)?$/.exec(clean);
+          if (!m) return null;
+          let h = parseInt(m[1], 10);
+          const min = m[2] === undefined ? "00" : String(parseInt(m[2], 10)).padStart(2, "0");
+          if (parseInt(min, 10) > 59) return null;
+          const per = m[3] || "";
+          if (per) {
+            if (h < 1 || h > 12) return null;
+            const esPm = per.charAt(0) === "p";
+            if (esPm && h !== 12) h += 12;
+            if (!esPm && h === 12) h = 0;
+          } else if (h > 23) {
+            return null;
+          }
+          return `${String(h).padStart(2, "0")}:${min}`;
+        }
+
+        function parseManualDate(raw) {
+          const clean = String(raw || "").trim();
+          if (!clean) return "";
+          let y, mo, d;
+          const iso = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(clean);
+          if (iso) {
+            y = parseInt(iso[1], 10); mo = parseInt(iso[2], 10); d = parseInt(iso[3], 10);
+          } else {
+            const dmy = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/.exec(clean);
+            if (!dmy) return null;
+            d = parseInt(dmy[1], 10); mo = parseInt(dmy[2], 10); y = parseInt(dmy[3], 10);
+            if (y < 100) y += 2000;
+          }
+          const dt = new Date(Date.UTC(y, mo - 1, d));
+          if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+          return `${String(y).padStart(4, "0")}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        }
+
+        function formatFechaInput(iso) {
+          const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || "").trim());
+          return m ? `${m[3]}/${m[2]}/${m[1]}` : (iso || "");
+        }
+
+        function renderManualTimeField(id, value, dataAttr, disabled = false, compact = false) {
+          return `<input ${id ? `id="${id}"` : ""} type="text" ${dataAttr} ${disabled ? "disabled" : ""} value="${escHtml(value ? formatHora12(value) : "")}" placeholder="HH:MM am/pm" autocomplete="off" class="${compact ? "sky-input-sm" : "sky-input"}" />`;
+        }
+
+        function getFilteredClients() {
+          const q = state.filters.busqueda.trim().toLowerCase();
+          const list = state.clientas.filter(c => {
+            if (state.filters.paquete !== "ALL" && c.paquete !== state.filters.paquete) return false;
+            if (state.filters.expo !== "ALL" && (c.expoContrato || "Otro") !== state.filters.expo) return false;
+            const saldo = calcSaldo(c.totalPaquete, totalPagadoNovia(c));
+            if (state.filters.saldo === "LIQUIDADO" && !saldo.liquidado) return false;
+            if (state.filters.saldo === "PENDIENTE" && saldo.liquidado) return false;
+            if (q) {
+              const chicasTxt = (c.chicasLindas || []).map(ch => ch.nombre || "").join(" ");
+              const full = `${c.nombre || ""} ${c.numeroContrato || ""} ${c.telefono || ""} ${c.maquillista || ""} ${c.estilista || ""} ${c.domicilioEvento || ""} ${chicasTxt}`.toLowerCase();
+              if (!full.includes(q)) return false;
+            }
+            return true;
+          });
+          if (state.filters.orden === "fechaEvento") {
+            return [...list].sort((a, b) => (a.fechaEvento || "9999").localeCompare(b.fechaEvento || "9999"));
+          }
+          if (state.filters.orden === "saldoPendiente") {
+            return [...list].sort((a, b) => calcSaldo(b.totalPaquete, totalPagadoNovia(b)).restante - calcSaldo(a.totalPaquete, totalPagadoNovia(a)).restante);
+          }
+          if (state.filters.orden === "nombreAZ") {
+            return [...list].sort((a, b) => (a.nombre || "").localeCompare(b.nombre || "", "es"));
+          }
+          return list;
+        }
+
+        function openConfirmModal(title, description, onConfirm) {
+          const mc = document.getElementById("modalContainer");
+          mc.innerHTML = `
+            <div class="modal-backdrop" role="dialog" aria-modal="true">
+              <div class="modal-box" style="max-width:28rem;padding:1.5rem;">
+                <div style="display:flex;align-items:center;gap:0.75rem;color:#e11d48;margin-bottom:0.75rem;">
+                  <div style="padding:0.5rem;background:#fff1f2;border-radius:9999px;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                  </div>
+                  <h3 style="font-size:1.1rem;font-weight:500;color:#111827;">${escHtml(title)}</h3>
+                </div>
+                <p style="font-size:0.875rem;color:#4b5563;margin-bottom:1.5rem;">${escHtml(description)}</p>
+                <div style="display:flex;justify-content:flex-end;gap:0.75rem;">
+                  <button type="button" id="modalCancelBtn" class="btn btn-gray" style="padding:0.5rem 1rem;font-size:0.875rem;">Cancelar</button>
+                  <button type="button" id="modalConfirmBtn" class="btn btn-rose" style="padding:0.5rem 1rem;font-size:0.875rem;">Sí, continuar</button>
+                </div>
+              </div>
+            </div>
+          `;
+          mc.querySelector("#modalCancelBtn").onclick = () => { mc.innerHTML = ""; };
+          mc.querySelector("#modalConfirmBtn").onclick = () => { mc.innerHTML = ""; onConfirm(); };
+        }
+
+        function openAdminLoginModal() {
+          const mc = document.getElementById("modalContainer");
+          mc.innerHTML = `
+            <div class="modal-backdrop" role="dialog" aria-modal="true">
+              <form id="adminLoginForm" class="modal-box" style="max-width:24rem;padding:1.5rem;display:flex;flex-direction:column;gap:1rem;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div style="display:flex;align-items:center;gap:0.5rem;color:#1f2937;">
+                    <span style="padding:0.375rem;background:#f3f4f6;border-radius:0.5rem;">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </span>
+                    <h3 style="font-size:1rem;font-weight:500;color:#111827;">Acceso administrador</h3>
+                  </div>
+                  <button type="button" id="closeAdminModal" style="background:none;border:0;color:#9ca3af;font-size:1.1rem;font-weight:400;">✕</button>
+                </div>
+                <p style="font-size:0.75rem;color:#4b5563;">Ingresa la clave de administrador para habilitar las herramientas ocultas y el Espacio del Administrador.</p>
+                <div>
+                  <label for="inputAdminPassword" style="display:block;font-size:0.75rem;font-weight:500;color:#374151;margin-bottom:0.25rem;">Clave de administrador</label>
+                  <input id="inputAdminPassword" type="password" autocomplete="current-password" placeholder="••••••••" class="input" />
+                  <p id="adminLoginErr" class="hidden" style="font-size:0.75rem;color:#dc2626;margin-top:0.375rem;">Clave incorrecta. Intenta de nuevo.</p>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+                  <button type="button" id="cancelAdminModal" class="btn btn-gray">Cancelar</button>
+                  <button type="submit" class="btn btn-dark">Entrar</button>
+                </div>
+              </form>
+            </div>
+          `;
+          const inp = mc.querySelector("#inputAdminPassword");
+          setTimeout(() => inp?.focus(), 30);
+          mc.querySelector("#closeAdminModal").onclick = () => { mc.innerHTML = ""; };
+          mc.querySelector("#cancelAdminModal").onclick = () => { mc.innerHTML = ""; };
+          mc.querySelector("#adminLoginForm").onsubmit = e => {
+            e.preventDefault();
+            if (inp.value === ADMIN_PASS) {
+              state.isAdmin = true;
+              state.adminToolsExpanded = false;
+              try { sessionStorage.setItem(SESSION_ADMIN, "1"); } catch {}
+              mc.innerHTML = "";
+              render();
+              showToast("Acceso de administrador activo");
+            } else {
+              mc.querySelector("#adminLoginErr").classList.remove("hidden");
+            }
+          };
+        }
+
+        function openSaveListModal() {
+          if (!state.clientas.length) {
+            showToast("No hay novias para guardar");
+            return;
+          }
+          const defaultName = `Lista de Novias (${new Date().toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" })})`;
+          const mc = document.getElementById("modalContainer");
+          mc.innerHTML = `
+            <div class="modal-backdrop" role="dialog" aria-modal="true">
+              <form id="saveListForm" class="modal-box" style="max-width:28rem;padding:1.5rem;display:flex;flex-direction:column;gap:1rem;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <h3 style="font-size:1rem;font-weight:500;color:#111827;">Guardar Lista de Novias</h3>
+                  <button type="button" id="closeSaveList" style="background:none;border:0;color:#9ca3af;font-size:1.1rem;">✕</button>
+                </div>
+                <p style="font-size:0.75rem;color:#4b5563;">Guarda una copia completa de las novias actuales (incluyendo fotos, pagos parciales y Chicas Lindas) para consultarla cuando lo necesites.</p>
+                <div>
+                  <label for="inputNombreListaNovias" style="display:block;font-size:0.75rem;font-weight:500;color:#374151;margin-bottom:0.25rem;">Nombre de la lista *</label>
+                  <input id="inputNombreListaNovias" type="text" value="${escHtml(defaultName)}" class="input" />
+                </div>
+                <div style="background:rgba(255,241,242,.7);border:1px solid #fecdd3;border-radius:0.75rem;padding:0.5rem 0.75rem;font-size:0.75rem;color:#374151;display:flex;justify-content:space-between;">
+                  <span>Novias en la lista actual:</span>
+                  <span style="color:#9f1239;font-weight:500;">${state.clientas.length} ${state.clientas.length === 1 ? "novia" : "novias"}</span>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+                  <button type="button" id="cancelSaveList" class="btn btn-gray">Cancelar</button>
+                  <button type="submit" class="btn btn-dark">Guardar lista</button>
+                </div>
+              </form>
+            </div>
+          `;
+          mc.querySelector("#closeSaveList").onclick = () => { mc.innerHTML = ""; };
+          mc.querySelector("#cancelSaveList").onclick = () => { mc.innerHTML = ""; };
+          mc.querySelector("#saveListForm").onsubmit = e => {
+            e.preventDefault();
+            const val = mc.querySelector("#inputNombreListaNovias").value.trim() || `Lista de Novias - ${todayISO()}`;
+            state.listasGuardadas.unshift({
+              id: `lista-${Date.now()}`,
+              nombreLista: val,
+              fechaGuardado: new Date().toLocaleString("es-MX"),
+              novias: JSON.parse(JSON.stringify(state.clientas))
+            });
+            persist();
+            mc.innerHTML = "";
+            render();
+            showToast(`Lista "${val}" guardada`);
+          };
+        }
+
+        function openConsultListsModal() {
+          const mc = document.getElementById("modalContainer");
+          let searchVal = "";
+          const renderModal = () => {
+            const q = searchVal.trim().toLowerCase();
+            const filtered = state.listasGuardadas.filter(l => {
+              if (!q) return true;
+              const names = (l.novias || []).map(n => `${n.nombre || ""} ${n.numeroContrato || ""}`).join(" ");
+              return `${l.nombreLista} ${l.fechaGuardado} ${names}`.toLowerCase().includes(q);
+            });
+            mc.innerHTML = `
+              <div class="modal-backdrop" role="dialog" aria-modal="true">
+                <div class="modal-box" style="max-width:56rem;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;">
+                  <div style="padding:1rem 1.25rem;background:rgba(255,241,242,.6);border-bottom:1px solid #ffe4e6;display:flex;align-items:center;justify-content:space-between;gap:0.75rem;">
+                    <div>
+                      <h3 style="font-size:1rem;font-weight:500;color:#111827;">Consultar lista de novias guardadas</h3>
+                      <p style="font-size:0.75rem;color:#6b7280;">Revisa el detalle de cada novia guardada, cárgala en la lista principal o exporta a Excel.</p>
+                    </div>
+                    <button type="button" id="closeConsultLists" style="background:none;border:0;color:#9ca3af;font-size:1.1rem;">✕</button>
+                  </div>
+                  <div style="padding:0.75rem 1.25rem;border-bottom:1px solid #f3f4f6;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
+                    <input id="searchSavedLists" type="text" value="${escHtml(searchVal)}" placeholder="Buscar por nombre de lista o novia..." class="input" style="max-width:20rem;padding:0.4rem 0.75rem;font-size:0.8rem;background:#fff1f2;" />
+                    <span style="font-size:0.75rem;font-weight:500;color:#4b5563;">${filtered.length} ${filtered.length === 1 ? "lista guardada" : "listas guardadas"}</span>
+                  </div>
+                  <div style="padding:1.25rem;overflow-y:auto;display:flex;flex-direction:column;gap:1rem;flex:1;background:rgba(255,245,247,.5);">
+                    ${filtered.length === 0 ? `<div class="card" style="padding:2rem;text-align:center;font-weight:500;font-size:0.875rem;">No hay listas guardadas</div>` : filtered.map(l => {
+                      const novias = l.novias || [];
+                      return `
+                        <div class="card" style="overflow:hidden;">
+                          <div style="padding:0.75rem 1rem;background:#f3f4f6;border-bottom:1px solid #e5e7eb;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
+                            <div>
+                              <h4 style="font-size:0.875rem;font-weight:500;color:#111827;">${escHtml(l.nombreLista)}</h4>
+                              <p style="font-size:11px;color:#6b7280;">${escHtml(l.fechaGuardado)} · ${novias.length} ${novias.length === 1 ? "novia" : "novias"}</p>
+                            </div>
+                            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                              <button type="button" data-load-list="${escHtml(l.id)}" class="btn btn-dark">Cargar en lista</button>
+                              <button type="button" data-export-list="${escHtml(l.id)}" class="btn btn-gray">Exportar Excel (CSV)</button>
+                              <button type="button" data-delete-list="${escHtml(l.id)}" class="btn btn-danger-soft">Eliminar</button>
+                            </div>
+                          </div>
+                          <div style="padding:0.5rem 1rem;max-height:14rem;overflow-y:auto;font-size:0.75rem;">
+                            ${novias.length === 0 ? `<p style="padding:0.5rem 0;color:#6b7280;">Esta lista no tiene novias.</p>` : novias.map(n => {
+                              const sal = calcSaldo(n.totalPaquete, totalPagadoNovia(n));
+                              const cantCh = (n.chicasLindas || []).length;
+                              return `
+                                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.4rem 0;border-bottom:1px solid #f3f4f6;">
+                                  <div><span style="color:#111827;font-weight:500;">${escHtml(n.nombre || "Sin nombre")}</span> <span class="font-mono" style="color:#6b7280;">${escHtml(n.numeroContrato || "Sin contrato")}</span></div>
+                                  <div style="color:#6b7280;">${escHtml(n.paquete || "—")} · Evento: ${escHtml(n.fechaEvento || "Sin fecha")} · ${cantCh} ${cantCh === 1 ? "Chica Linda" : "Chicas Lindas"}</div>
+                                  <span style="font-weight:500;color:${sal.liquidado ? "#047857" : "#be123c"};">${sal.liquidado ? "Liquidado" : "Resta " + formatMXN(sal.restante)}</span>
+                                </div>
+                              `;
+                            }).join("")}
+                          </div>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                  <div style="padding:0.75rem 1.25rem;background:#f9fafb;border-top:1px solid #e5e7eb;display:flex;justify-content:flex-end;">
+                    <button type="button" id="closeConsultListsBottom" class="btn btn-gray" style="border-color:#d1d5db;background:#fff;">Cerrar consulta</button>
+                  </div>
+                </div>
+              </div>
+            `;
+            mc.querySelector("#closeConsultLists").onclick = () => { mc.innerHTML = ""; };
+            mc.querySelector("#closeConsultListsBottom").onclick = () => { mc.innerHTML = ""; };
+            const sInp = mc.querySelector("#searchSavedLists");
+            sInp.oninput = e => {
+              const pos = e.target.selectionStart;
+              searchVal = e.target.value;
+              renderModal();
+              const el = mc.querySelector("#searchSavedLists");
+              if (el) { el.focus(); if (typeof pos === "number") el.setSelectionRange(pos, pos); }
+            };
+            mc.querySelectorAll("[data-load-list]").forEach(btn => {
+              btn.onclick = () => {
+                const found = state.listasGuardadas.find(x => x.id === btn.dataset.loadList);
+                if (!found) return;
+                openConfirmModal("Cargar lista guardada", `¿Deseas cargar "${found.nombreLista}" en la lista principal?`, () => {
+                  state.clientas = JSON.parse(JSON.stringify(found.novias)).map(normalizeClient);
+                  state.selectedAdminId = state.clientas[0]?.id ?? null;
+                  if (state.editingId && !state.clientas.some(x => x.id === state.editingId)) resetForm();
+                  persist();
+                  render();
+                  showToast("Lista cargada");
+                });
+              };
+            });
+            mc.querySelectorAll("[data-export-list]").forEach(btn => {
+              btn.onclick = () => {
+                const found = state.listasGuardadas.find(x => x.id === btn.dataset.exportList);
+                if (!found) return;
+                triggerDownload(buildCSV(found.novias || []), `BACH_Studio_${sanitizeSlug(found.nombreLista)}_${todayISO()}.csv`, "text/csv;charset=utf-8;");
+                showToast("CSV descargado");
+              };
+            });
+            mc.querySelectorAll("[data-delete-list]").forEach(btn => {
+              btn.onclick = () => {
+                const found = state.listasGuardadas.find(x => x.id === btn.dataset.deleteList);
+                if (!found) return;
+                openConfirmModal("Eliminar lista guardada", `¿Deseas eliminar "${found.nombreLista}"?`, () => {
+                  state.listasGuardadas = state.listasGuardadas.filter(x => x.id !== found.id);
+                  persist();
+                  openConsultListsModal();
+                  showToast("Lista eliminada");
+                });
+              };
+            });
+          };
+          renderModal();
+        }
+
+        function resetForm() {
+          state.editingId = null;
+          state.fotoPerfil = "";
+          state.form = emptyForm();
+        }
+
+        function startEditClient(id) {
+          const c = state.clientas.find(x => x.id === id);
+          if (!c) return;
+          state.editingId = c.id;
+          state.fotoPerfil = c.fotoPerfil || "";
+          state.formMinimized = false;
+          state.form = {
+            nombre: c.nombre || "",
+            expoContrato: c.expoContrato || "Expo me Caso",
+            numeroContrato: c.numeroContrato || "",
+            telefono: c.telefono || "",
+            paquete: c.paquete || "Elite",
+            totalPaquete: c.totalPaquete ? String(c.totalPaquete) : "",
+            apartado: c.apartado ? String(c.apartado) : "",
+            fechaEvento: c.fechaEvento || "",
+            domicilioEvento: c.domicilioEvento || "",
+            citaPruebaMyP: c.citaPruebaMyP || "",
+            citaFacial: c.citaFacial || "",
+            maquillista: c.maquillista || "",
+            estilista: c.estilista || "",
+            comentarios: c.comentarios || "",
+            viaticoMonto: c.viaticos?.monto ? String(c.viaticos.monto) : "",
+            viaticoFecha: c.viaticos?.fechaPago || "",
+            viaticoLiquidado: !!c.viaticos?.liquidado,
+            pagosParciales: c.pagosParciales && c.pagosParciales.length > 0
+              ? c.pagosParciales.map(p => ({ monto: p.monto ? String(p.monto) : "", fecha: p.fecha || "", formaPago: p.formaPago || "Efectivo" }))
+              : [{ monto: "", fecha: "", formaPago: "Efectivo" }],
+            chicasLindas: (c.chicasLindas || []).map(ch => ({
+              nombre: ch.nombre || "",
+              costo: ch.costo ? String(ch.costo) : "",
+              apartado: ch.apartado ? String(ch.apartado) : "",
+              fechaPago: ch.fechaPago || "",
+              pagosParciales: ch.pagosParciales && ch.pagosParciales.length > 0
+                ? ch.pagosParciales.map(p => ({ monto: p.monto ? String(p.monto) : "", fecha: p.fecha || "", formaPago: p.formaPago || "Efectivo" }))
+                : [{ monto: "", fecha: "", formaPago: "Efectivo" }]
+            }))
+          };
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          showToast(`Perfil de ${c.nombre} cargado`);
+        }
+
+        function compressImage(file) {
+          return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error("Error leyendo imagen"));
+            reader.onload = () => {
+              const img = new Image();
+              img.onerror = () => reject(new Error("Imagen no compatible"));
+              img.onload = () => {
+                const maxDim = 360;
+                let w = img.width, h = img.height;
+                if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+                else if (h >= w && h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+                const canvas = document.createElement("canvas");
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext("2d");
+                if (!ctx) return resolve(String(reader.result || ""));
+                ctx.fillStyle = "#FFFFFF";
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                resolve(canvas.toDataURL("image/jpeg", 0.78));
+              };
+              img.src = String(reader.result || "");
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        function captureFocusState() {
+          const el = document.activeElement;
+          if (!el || !document.getElementById("appRoot")?.contains(el)) return null;
+          const info = {
+            id: el.id || "",
+            attrs: {},
+            selStart: null,
+            selEnd: null
+          };
+          ["data-form-pago", "data-form-chica", "data-form-chica-pago", "data-team-name", "data-turn-field", "data-card-pago", "data-card-chica", "data-card-chica-pago", "data-tbl-field", "data-tbl-num"].forEach(attr => {
+            const val = el.getAttribute(attr);
+            if (val !== null) info.attrs[attr] = val;
+          });
+          if (el.closest && el.closest("[data-draft-key]") && el.getAttribute("data-part")) {
+            info.draftKey = el.closest("[data-draft-key]").getAttribute("data-draft-key");
+            info.part = el.getAttribute("data-part");
+          }
+          try {
+            if (typeof el.selectionStart === "number") {
+              info.selStart = el.selectionStart;
+              info.selEnd = el.selectionEnd;
+            }
+          } catch {}
+          return info;
+        }
+
+        function restoreFocusState(info) {
+          if (!info) return;
+          let target = null;
+          if (info.id) {
+            target = document.getElementById(info.id);
+          } else if (info.draftKey && info.part) {
+            target = document.querySelector(`[data-draft-key="${CSS.escape(info.draftKey)}"] [data-part="${CSS.escape(info.part)}"]`);
+          } else {
+            for (const [attr, val] of Object.entries(info.attrs)) {
+              target = document.querySelector(`[${attr}="${CSS.escape(val)}"]`);
+              if (target) break;
+            }
+          }
+          if (target && typeof target.focus === "function") {
+            target.focus({ preventScroll: true });
+            try {
+              if (typeof info.selStart === "number" && typeof target.setSelectionRange === "function") {
+                target.setSelectionRange(info.selStart, info.selEnd ?? info.selStart);
+              }
+            } catch {}
+          }
+        }
+
+        function renderAdminSection() {
+          if (!state.isAdmin) return "";
+          const c = state.clientas.find(x => x.id === state.selectedAdminId) ?? state.clientas[0] ?? null;
+          if (!c) {
+            return `
+              <section aria-label="Espacio del Administrador" class="card-admin">
+                <h2 style="font-size:1rem;font-weight:500;color:#082f49;">Espacio del Administrador</h2>
+                <p style="font-size:0.75rem;color:#075985;margin-top:0.25rem;">No hay novias registradas todavía.</p>
+              </section>
+            `;
+          }
+          state.selectedAdminId = c.id;
+          const coord = normalizeCoord(c);
+          const saldoNovia = calcSaldo(c.totalPaquete, totalPagadoNovia(c));
+          const resChicas = calcChicasResumen(c.chicasLindas);
+          const pagosTxt = (c.pagosParciales || [])
+            .filter(p => (parseFloat(String(p.monto)) || 0) > 0)
+            .map(p => `${formatMXN(p.monto)} · ${p.fecha || "s/f"} · ${p.formaPago || "Efectivo"}`)
+            .join("  |  ") || "—";
+
+          const datos = [
+            ["Novia", c.nombre || "—"],
+            ["Expo / Contrato", `${c.expoContrato || "—"} · ${c.numeroContrato || "—"}`],
+            ["Teléfono", c.telefono || "—"],
+            ["Paquete", `${c.paquete || "—"} · ${formatMXN(c.totalPaquete)}`],
+            ["Apartado", formatMXN(c.apartado)],
+            ["Saldo novia", saldoNovia.etiqueta],
+            ["Pagos parciales", pagosTxt],
+            ["Chicas Lindas", `${(c.chicasLindas || []).length} · ${resChicas.estado.etiqueta}`],
+            ["Fecha del evento", formatFechaLarga(c.fechaEvento) || "—"],
+            ["Domicilio", c.domicilioEvento || "—"],
+            ["Viáticos (fuera del desglose de pagos)", formatViaticos(c)],
+            ["Prueba maquillaje y peinado", c.citaPruebaMyP || "—"],
+            ["Cita facial", c.citaFacial || "—"],
+            ["Maquillista / Estilista", `${c.maquillista || "—"} / ${c.estilista || "—"}`],
+            ["Comentarios", c.comentarios || "—"]
+          ];
+
+          const { tituloPrincipal, nombreNovia, fechaTexto, horarioInicioTexto } = buildEventHeader(c);
+
+          return `
+            <section aria-label="Espacio del Administrador" class="card-admin" style="display:flex;flex-direction:column;gap:1.25rem;">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
+                <div>
+                  <h2 style="font-size:1rem;font-weight:500;color:#082f49;">Espacio del Administrador</h2>
+                  <p style="font-size:0.75rem;color:#075985;margin-top:0.15rem;">Datos completos del registro, coordinación de horarios y logística del evento.</p>
+                </div>
+                <select id="adminSelectNovia" aria-label="Seleccionar novia en Espacio del Administrador" class="select" style="width:auto;min-width:14rem;border-color:#7dd3fc;">
+                  ${state.clientas.map(item => `<option value="${escHtml(item.id)}" ${item.id === c.id ? "selected" : ""}>${escHtml(item.nombre || "Sin nombre")} · ${escHtml(item.numeroContrato || "Sin contrato")}</option>`).join("")}
+                </select>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:0.5rem;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <h3 style="font-size:0.875rem;font-weight:500;color:#111827;">Datos del registro</h3>
+                  <button type="button" id="adminEditCurrentBtn" style="background:none;border:0;font-size:0.75rem;font-weight:500;color:#075985;text-decoration:underline;">Editar registro</button>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.5rem;">
+                  ${datos.map(([k, v]) => `
+                    <div style="border-radius:0.5rem;border:1px solid #e5e7eb;padding:0.5rem 0.75rem;background:#ffffff;">
+                      <span style="display:block;font-size:11px;color:#6b7280;">${escHtml(k)}</span>
+                      <span style="font-size:0.875rem;font-weight:400;color:#111827;word-break:break-word;">${escHtml(v)}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div aria-label="Coordinación de horarios" style="border-radius:0.75rem;border:1px solid #7dd3fc;background:#ffffff;padding:1rem;display:flex;flex-direction:column;gap:0.875rem;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;border-bottom:1px solid #e0f2fe;padding-bottom:0.625rem;">
+                  <div>
+                    <h3 style="font-size:0.95rem;font-weight:500;color:#082f49;">Coordinación de horarios</h3>
+                    <p style="font-size:0.75rem;color:#0369a1;margin-top:0.15rem;">Estos horarios llenan automáticamente el encabezado y la hoja de coordinación del evento.</p>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                    <button type="button" data-export-png class="btn btn-dark">Captura en PNG</button>
+                    <button type="button" data-export-pdf class="btn btn-sky-soft">Descargar PDF</button>
+                    <button type="button" data-share-coord class="btn btn-emerald">Compartir</button>
+                  </div>
+                </div>
+
+                <div class="grid-form" style="align-items:end;">
+                  <div>
+                    <label for="coordHorarioEvento" style="display:block;font-size:0.75rem;font-weight:400;color:#0c4a6e;margin-bottom:0.25rem;">Horario de comienzo</label>
+                    ${renderManualTimeField("coordHorarioEvento", c.horarioEvento || "", 'data-coord-time="horarioEvento"')}
+                  </div>
+                  <div>
+                    <label for="coordHoraTerminoMyP" style="display:block;font-size:0.75rem;font-weight:400;color:#0c4a6e;margin-bottom:0.25rem;">Horario Termina Arreglos</label>
+                    ${renderManualTimeField("coordHoraTerminoMyP", c.horaTerminoMyP || "", 'data-coord-time="horaTerminoMyP"')}
+                  </div>
+                  <div>
+                    <label for="coordCitaEquipoFecha" style="display:block;font-size:0.75rem;font-weight:400;color:#0c4a6e;margin-bottom:0.25rem;">Cita Equipo BACH día:</label>
+                    <input id="coordCitaEquipoFecha" type="text" placeholder="dd/mm/aaaa" autocomplete="off" value="${escHtml(formatFechaInput(c.citaEquipoFecha || ""))}" class="sky-input" />
+                  </div>
+                  <div>
+                    <label for="coordCitaEquipoHora" style="display:block;font-size:0.75rem;font-weight:400;color:#0c4a6e;margin-bottom:0.25rem;">Cita Equipo BACH hora:</label>
+                    ${renderManualTimeField("coordCitaEquipoHora", c.citaEquipoHora || "", 'data-coord-time="citaEquipoHora"')}
+                  </div>
+                </div>
+              </div>
+
+              <div aria-label="Coordinación del Evento" style="display:flex;flex-direction:column;gap:0.75rem;padding-top:0.5rem;border-top:1px solid #bae6fd;">
+                <div style="background:#ffffff;border:1px solid #fecdd3;border-radius:0.75rem;padding:1rem;">
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
+                    <div style="display:flex;flex-direction:column;gap:0.35rem;">
+                      <h3 class="event-coordination-title">${escHtml(tituloPrincipal)}</h3>
+                      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem 1rem;font-size:0.75rem;color:#4b5563;">
+                        <span><span style="color:#9f1239;">Novia:</span> ${escHtml(nombreNovia)}</span>
+                        <span><span style="color:#9f1239;">Fecha del evento:</span> ${escHtml(fechaTexto)}</span>
+                        <span><span style="color:#9f1239;">Horario de inicio:</span> <span class="font-mono" style="color:#111827;">${escHtml(horarioInicioTexto)}</span></span>
+                        ${c.citaEquipoFecha ? `<span><span style="color:#075985;">Cita Equipo BACH día:</span> ${escHtml(formatFechaCorta(c.citaEquipoFecha))}</span>` : ""}
+                        ${c.horarioEvento ? `<span><span style="color:#075985;">Horario de comienzo:</span> ${escHtml(formatHora12(c.horarioEvento))}</span>` : ""}
+                      </div>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                      <button type="button" data-export-png class="btn btn-dark">PNG</button>
+                      <button type="button" data-export-pdf class="btn btn-rose-soft">PDF</button>
+                      <button type="button" data-share-coord class="btn btn-emerald">Compartir</button>
+                      <button type="button" id="addTeamBtn" class="btn btn-sky">+ Agregar equipo</button>
+                    </div>
+                  </div>
+                </div>
+
+                ${coord.equipos.length === 0 ? `
+                  <p style="font-size:0.75rem;color:#6b7280;background:rgba(255,255,255,.75);border:1px solid #e0f2fe;border-radius:0.75rem;padding:0.75rem;">
+                    Aún no hay equipos. Agrega uno para asignar horarios y personas.
+                  </p>
+                ` : coord.equipos.map((eq, eIdx) => `
+                  <div style="background:#ffffff;border:1px solid #bae6fd;border-radius:0.75rem;padding:0.75rem;display:flex;flex-direction:column;gap:0.75rem;">
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
+                      <input type="text" data-team-name="${eIdx}" value="${escHtml(eq.nombre)}" aria-label="Nombre del equipo ${eIdx + 1}" class="sky-input-sm" style="width:12rem;font-size:0.875rem;color:#111827;" />
+                      <button type="button" data-del-team="${eIdx}" style="background:none;border:0;font-size:0.75rem;color:#dc2626;text-decoration:underline;">Eliminar equipo</button>
+                    </div>
+                    ${eq.turnos.map((t, tIdx) => `
+                      <div style="border-radius:0.5rem;border:1px solid #e0f2fe;background:rgba(240,249,255,.6);padding:0.625rem;display:flex;flex-direction:column;gap:0.5rem;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;">
+                          <span style="font-size:11px;font-weight:500;color:#0c4a6e;">${tIdx === 0 ? "Inicio del arreglo" : `Continuación ${tIdx}`}</span>
+                          ${tIdx > 0 ? `<button type="button" data-del-turn="${eIdx}:${tIdx}" style="background:none;border:0;font-size:0.75rem;color:#dc2626;">✕ Quitar</button>` : ""}
+                        </div>
+                        <div class="grid-turns">
+                          <label style="display:block;">
+                            <span style="display:block;font-size:11px;color:#075985;margin-bottom:2px;">Maquillista</span>
+                            <input type="text" data-turn-field="${eIdx}:${tIdx}:maquillista" value="${escHtml(t.maquillista)}" class="sky-input-sm" />
+                          </label>
+                          <label style="display:block;">
+                            <span style="display:block;font-size:11px;color:#075985;margin-bottom:2px;">Peinadora</span>
+                            <input type="text" data-turn-field="${eIdx}:${tIdx}:peinador" value="${escHtml(t.peinador)}" class="sky-input-sm" />
+                          </label>
+                          <div>
+                            <span style="display:block;font-size:11px;color:#075985;margin-bottom:2px;">Hora de inicio</span>
+                            ${renderManualTimeField("", t.horaInicio, `data-turn-time="${eIdx}:${tIdx}:horaInicio"`, false, true)}
+                          </div>
+                          <div>
+                            <span style="display:block;font-size:11px;color:#075985;margin-bottom:2px;">Hora de término</span>
+                            ${renderManualTimeField("", t.horaFin, `data-turn-time="${eIdx}:${tIdx}:horaFin"`, false, true)}
+                          </div>
+                          <label style="display:block;">
+                            <span style="display:block;font-size:11px;color:#075985;margin-bottom:2px;">${tIdx === 0 ? "Comienza con" : "Continúan con"}</span>
+                            <select data-turn-field="${eIdx}:${tIdx}:con" class="sky-input-sm">
+                              ${(tIdx === 0 ? PERSONAS_INICIO : PERSONAS_CONT).map(p => `<option value="${p}" ${t.con === p ? "selected" : ""}>${p}</option>`).join("")}
+                            </select>
+                          </label>
+                        </div>
+                      </div>
+                    `).join("")}
+                    <div>
+                      <button type="button" data-add-turn="${eIdx}" class="btn btn-sky">+ Más (continuar con otra persona)</button>
+                    </div>
+                  </div>
+                `).join("")}
+
+                <div style="background:#ffffff;border:1px solid #bae6fd;border-radius:0.75rem;padding:0.75rem;display:flex;flex-direction:column;gap:0.5rem;">
+                  <label style="display:inline-flex;align-items:center;gap:0.5rem;font-size:0.875rem;color:#1f2937;cursor:pointer;">
+                    <input type="checkbox" id="novioArreglaChk" ${coord.novio.arregla ? "checked" : ""} style="width:1rem;height:1rem;accent-color:#0284c7;" />
+                    Se arregla al novio
+                  </label>
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.5rem;">
+                    <label style="display:block;">
+                      <span style="display:block;font-size:11px;color:#075985;margin-bottom:2px;">¿Quién arregla al novio?</span>
+                      <input type="text" id="novioPersonaInp" ${!coord.novio.arregla ? "disabled" : ""} value="${escHtml(coord.novio.persona)}" class="sky-input-sm" />
+                    </label>
+                    <div>
+                      <span style="display:block;font-size:11px;color:#075985;margin-bottom:2px;">Horario</span>
+                      ${renderManualTimeField("novioHoraSel", coord.novio.hora, 'data-novio-time="hora"', !coord.novio.arregla, true)}
+                    </div>
+                  </div>
+                </div>
+
+                <div style="background:#ffffff;border:1px solid #bae6fd;border-radius:0.75rem;padding:0.75rem;">
+                  <label style="display:block;">
+                    <span style="display:block;font-size:11px;color:#075985;margin-bottom:0.25rem;">Observaciones</span>
+                    <textarea id="coordObsTxt" rows="3" class="sky-input-sm">${escHtml(coord.observaciones)}</textarea>
+                  </label>
+                </div>
+              </div>
+            </section>
+          `;
+        }
+
+        function render() {
+          const focusInfo = captureFocusState();
+          const root = document.getElementById("appRoot");
+          const filtradas = getFilteredClients();
+          const f = state.form;
+          const totalPaqForm = parseFloat(f.totalPaquete) || 0;
+          const apartadoForm = parseFloat(f.apartado) || 0;
+          const sumaParcForm = f.pagosParciales.reduce((acc, p) => acc + (parseFloat(p.monto) || 0), 0);
+          const abonadoForm = apartadoForm + sumaParcForm;
+          const saldoForm = calcSaldo(totalPaqForm, abonadoForm);
+          const resChicasForm = calcChicasResumen(f.chicasLindas);
+
+          const kpiTotalPaq = filtradas.reduce((acc, c) => acc + (parseFloat(String(c.totalPaquete)) || 0), 0);
+          const kpiCobrado = filtradas.reduce((acc, c) => acc + totalPagadoNovia(c), 0);
+          const kpiPendiente = filtradas.reduce((acc, c) => acc + calcSaldo(c.totalPaquete, totalPagadoNovia(c)).restante, 0);
+          const kpiLiquidados = filtradas.filter(c => calcSaldo(c.totalPaquete, totalPagadoNovia(c)).liquidado).length;
+          const kpiChicasCant = filtradas.reduce((acc, c) => acc + (c.chicasLindas?.length || 0), 0);
+          const kpiChicasPend = filtradas.reduce((acc, c) => acc + calcChicasResumen(c.chicasLindas).estado.restante, 0);
+
+          const nombreActivo = f.nombre.trim();
+          const contratoActivo = f.numeroContrato.trim();
+
+          root.innerHTML = `
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0.5rem;">
+              <button type="button" id="adminToggleBtn" class="btn" style="padding:0.35rem 0.65rem;font-size:11px;${state.isAdmin ? "color:#047857;background:#ecfdf5;border-color:#a7f3d0;" : "color:#6b7280;background:rgba(255,255,255,.75);border-color:#e5e7eb;"}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>${state.isAdmin ? "Admin activo" : "Admin"}</span>
+              </button>
+            </div>
+
+            <section aria-label="Perfil de la novia en edición" class="card" style="padding:1.1rem 1.25rem;">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.25rem;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:1rem;">
+                  <div style="display:flex;flex-direction:column;align-items:center;text-align:center;">
+                    <div style="position:relative;">
+                      <button type="button" id="avatarUploadBtn" title="Subir o cambiar foto de la novia" style="width:6.25rem;height:6.25rem;border-radius:9999px;overflow:hidden;background:#fff1f2;border:4px solid #fff;box-shadow:0 0 0 2px #fecdd3;display:flex;align-items:center;justify-content:center;">
+                        ${state.fotoPerfil
+                          ? `<img src="${state.fotoPerfil}" alt="${escHtml(nombreActivo || "Foto de la novia")}" style="width:100%;height:100%;object-fit:cover;" />`
+                          : nombreActivo
+                            ? `<span class="font-brand" style="font-weight:500;font-size:1.5rem;color:#be123c;">${escHtml(getInitials(nombreActivo))}</span>`
+                            : `<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fda4af" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`
+                        }
+                      </button>
+                      <button type="button" id="cameraBadgeBtn" aria-label="Subir foto" style="position:absolute;bottom:0;right:0;width:2.15rem;height:2.15rem;border-radius:9999px;background:#111827;color:#fda4af;border:2px solid #fff;display:flex;align-items:center;justify-content:center;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg>
+                      </button>
+                    </div>
+                    <div style="margin-top:0.5rem;max-width:240px;">
+                      <p style="font-size:11px;letter-spacing:0.03em;font-weight:500;color:#6b7280;">${state.editingId ? "Editando perfil" : "ID de perfil activo"}</p>
+                      <h1 style="font-size:1rem;font-weight:500;color:#111827;" class="truncate">${escHtml(nombreActivo || "Nueva Novia")}</h1>
+                      <p class="${contratoActivo ? "font-mono" : ""}" style="font-size:0.75rem;color:${contratoActivo ? "#be123c" : "#6b7280"};font-weight:${contratoActivo ? "500" : "400"};margin-top:2px;">
+                        ${escHtml(contratoActivo || (nombreActivo ? "Expediente listo para guardar" : "Escribe su nombre abajo para asignar ID"))}
+                      </p>
+                    </div>
+                    <input id="fotoFileInput" type="file" accept="image/*" class="hidden" />
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                    <button type="button" id="uploadPhotoTextBtn" class="btn btn-rose-soft">${state.fotoPerfil ? "Cambiar foto" : "Subir foto"}</button>
+                    ${state.fotoPerfil ? `<button type="button" id="removePhotoBtn" class="btn btn-gray">Quitar</button>` : ""}
+                  </div>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:1rem;width:100%;max-width:520px;justify-content:flex-end;">
+                  <div class="profile-metrics">
+                    <div>
+                      <span style="display:block;font-size:11px;color:#6b7280;">Paquete</span>
+                      <span style="font-size:0.85rem;font-weight:500;color:#111827;">${escHtml(f.paquete)}</span>
+                    </div>
+                    <div>
+                      <span style="display:block;font-size:11px;color:#6b7280;">Total paquete</span>
+                      <span class="font-mono tabular-nums" style="font-size:0.85rem;font-weight:500;color:#111827;">${formatMXN(totalPaqForm)}</span>
+                    </div>
+                    <div>
+                      <span style="display:block;font-size:11px;color:#6b7280;">${saldoForm.liquidado ? "Liquidado" : "Por liquidar"}</span>
+                      <span class="font-mono tabular-nums" style="font-size:0.85rem;font-weight:500;color:${saldoForm.liquidado ? "#047857" : "#be123c"};">${saldoForm.liquidado ? "$0.00" : formatMXN(saldoForm.restante)}</span>
+                    </div>
+                  </div>
+                  <button type="button" id="nuevoPerfilBtn" class="btn" style="background:#e5e7eb;color:#1f2937;">
+                    ${state.editingId ? "Cancelar edición / Nuevo perfil" : "Nuevo perfil"}
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section aria-label="Resumen de contratos" class="grid-kpi">
+              <div class="card" style="padding:0.9rem 1rem;">
+                <p style="font-size:0.75rem;font-weight:400;color:#6b7280;">Contratos en vista</p>
+                <p class="font-mono tabular-nums" style="font-size:1.35rem;font-weight:500;color:#111827;margin-top:0.25rem;">${filtradas.length}</p>
+                <p style="font-size:11px;color:#6b7280;margin-top:2px;">${kpiLiquidados} liquidados · ${kpiChicasCant} Chicas Lindas</p>
+              </div>
+              <div class="card" style="padding:0.9rem 1rem;">
+                <p style="font-size:0.75rem;font-weight:400;color:#6b7280;">Total paquetes novias</p>
+                <p class="font-mono tabular-nums" style="font-size:1.25rem;font-weight:500;color:#111827;margin-top:0.25rem;word-break:break-word;">${formatMXN(kpiTotalPaq)}</p>
+                <p style="font-size:11px;color:#6b7280;margin-top:2px;">Valor contratado</p>
+              </div>
+              <div class="card" style="padding:0.9rem 1rem;">
+                <p style="font-size:0.75rem;font-weight:400;color:#6b7280;">Total cobrado novias</p>
+                <p class="font-mono tabular-nums" style="font-size:1.25rem;font-weight:500;color:#047857;margin-top:0.25rem;word-break:break-word;">${formatMXN(kpiCobrado)}</p>
+                <p style="font-size:11px;color:#6b7280;margin-top:2px;">Apartados y parcialidades</p>
+              </div>
+              <div class="card" style="padding:0.9rem 1rem;">
+                <p style="font-size:0.75rem;font-weight:400;color:#6b7280;">Saldo pendiente</p>
+                <p class="font-mono tabular-nums" style="font-size:1.25rem;font-weight:500;color:#be123c;margin-top:0.25rem;word-break:break-word;">${formatMXN(kpiPendiente)}</p>
+                <p class="font-mono tabular-nums" style="font-size:11px;color:#6b7280;margin-top:2px;">Chicas Lindas por cobrar: ${formatMXN(kpiChicasPend)}</p>
+              </div>
+            </section>
+
+            <section aria-label="Filtros y búsqueda" class="card-soft" style="padding:1rem;">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.625rem;">
+                <input id="filterSearchInp" type="text" value="${escHtml(state.filters.busqueda)}" placeholder="Buscar novia, contrato, maquillista..." class="input" style="flex:1;min-width:200px;background:rgba(255,241,242,.6);border-color:#fecdd3;" />
+                <select id="filterPaqueteSel" class="select" style="width:auto;min-width:155px;background:rgba(255,241,242,.6);border-color:#fecdd3;">
+                  <option value="ALL" ${state.filters.paquete === "ALL" ? "selected" : ""}>Todos los paquetes</option>
+                  <option value="Elite" ${state.filters.paquete === "Elite" ? "selected" : ""}>Elite</option>
+                  <option value="Fashion" ${state.filters.paquete === "Fashion" ? "selected" : ""}>Fashion</option>
+                  <option value="Bach" ${state.filters.paquete === "Bach" ? "selected" : ""}>Bach</option>
+                  <option value="Paquete especial" ${state.filters.paquete === "Paquete especial" ? "selected" : ""}>Paquete especial</option>
+                </select>
+                <select id="filterExpoSel" class="select" style="width:auto;min-width:150px;background:rgba(255,241,242,.6);border-color:#fecdd3;">
+                  <option value="ALL" ${state.filters.expo === "ALL" ? "selected" : ""}>Todas las Expos</option>
+                  <option value="Expo me Caso" ${state.filters.expo === "Expo me Caso" ? "selected" : ""}>Expo me Caso</option>
+                  <option value="Expo TuBoda" ${state.filters.expo === "Expo TuBoda" ? "selected" : ""}>Expo TuBoda</option>
+                  <option value="Otro" ${state.filters.expo === "Otro" ? "selected" : ""}>Otro</option>
+                </select>
+                <select id="filterSaldoSel" class="select" style="width:auto;min-width:150px;background:rgba(255,241,242,.6);border-color:#fecdd3;">
+                  <option value="ALL" ${state.filters.saldo === "ALL" ? "selected" : ""}>Todos los saldos</option>
+                  <option value="PENDIENTE" ${state.filters.saldo === "PENDIENTE" ? "selected" : ""}>Por liquidar</option>
+                  <option value="LIQUIDADO" ${state.filters.saldo === "LIQUIDADO" ? "selected" : ""}>Saldos liquidados</option>
+                </select>
+                <select id="filterOrdenSel" class="select" style="width:auto;min-width:185px;background:#f9fafb;">
+                  <option value="recientes" ${state.filters.orden === "recientes" ? "selected" : ""}>Orden: Más recientes</option>
+                  <option value="fechaEvento" ${state.filters.orden === "fechaEvento" ? "selected" : ""}>Orden: Fecha del evento</option>
+                  <option value="saldoPendiente" ${state.filters.orden === "saldoPendiente" ? "selected" : ""}>Orden: Mayor saldo pendiente</option>
+                  <option value="nombreAZ" ${state.filters.orden === "nombreAZ" ? "selected" : ""}>Orden: Nombre A–Z</option>
+                </select>
+                <button type="button" id="filterResetBtn" style="background:none;border:0;font-size:0.75rem;font-weight:500;color:#be123c;text-decoration:underline;padding:0.35rem 0.5rem;">Ver todo</button>
+                <button type="button" id="saveListTopBtn" class="btn btn-dark">Guardar lista de novias</button>
+              </div>
+            </section>
+
+            ${state.isAdmin ? `
+              <section aria-label="Herramientas, listas y respaldos" class="card-soft" style="padding:1rem;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
+                  <span style="font-size:0.875rem;font-weight:500;color:#374151;">Herramientas, listas y respaldos</span>
+                  <button type="button" id="toggleAdminToolsBtn" aria-expanded="${state.adminToolsExpanded}" class="btn btn-rose-soft">
+                    ${state.adminToolsExpanded ? "Ocultar" : "Mostrar oculto"}
+                  </button>
+                </div>
+                ${state.adminToolsExpanded ? `
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;padding-top:0.75rem;margin-top:0.75rem;border-top:1px solid #ffe4e6;">
+                    <button type="button" id="toolConsultListsBtn" class="btn btn-rose-soft">Consultar lista (${state.listasGuardadas.length})</button>
+                    <button type="button" id="toolDownloadHtmlBtn" class="btn btn-rose">Descargar HTML</button>
+                    <button type="button" id="toolExportCsvBtn" class="btn btn-gray">Exportar Excel (CSV)</button>
+                    <button type="button" id="toolExportJsonBtn" class="btn btn-gray">Respaldo JSON</button>
+                    <button type="button" id="toolImportJsonBtn" class="btn btn-gray">Restaurar JSON</button>
+                    <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+                    <button type="button" id="toolLoadDemoBtn" class="btn btn-rose-soft">Cargar ejemplo</button>
+                    <button type="button" id="toolClearAllBtn" class="btn btn-danger-soft">Limpiar todo</button>
+                  </div>
+                ` : ""}
+              </section>
+            ` : ""}
+
+            ${renderAdminSection()}
+
+            <section aria-label="Formulario de registro o edición de novia" class="card" style="padding:1.25rem;">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:${state.formMinimized ? "0" : "1rem"};">
+                <h2 style="font-size:1rem;font-weight:500;color:#111827;">${state.editingId ? `Editando expediente: ${escHtml(nombreActivo || "Novia")}` : "Registro de nueva novia"}</h2>
+                <button type="button" id="toggleFormMinBtn" class="btn btn-rose-soft">${state.formMinimized ? "Mostrar formulario" : "Minimizar formulario"}</button>
+              </div>
+
+              ${!state.formMinimized ? `
+                <form id="contractForm" style="display:flex;flex-direction:column;gap:1rem;">
+                  <div class="grid-form">
+                    <div>
+                      <label for="inputNombreCliente" style="display:block;font-size:0.75rem;font-weight:500;color:#374151;margin-bottom:0.25rem;">Nombre de la novia *</label>
+                      <input id="inputNombreCliente" type="text" required value="${escHtml(f.nombre)}" placeholder="Ej. Daniela Morales" class="input" />
+                    </div>
+                    <div>
+                      <label for="inputExpoContrato" style="display:block;font-size:0.75rem;font-weight:500;color:#374151;margin-bottom:0.25rem;">Expo donde contrató *</label>
+                      <select id="inputExpoContrato" required class="select">
+                        <option value="Expo me Caso" ${f.expoContrato === "Expo me Caso" ? "selected" : ""}>Expo me Caso</option>
+                        <option value="Expo TuBoda" ${f.expoContrato === "Expo TuBoda" ? "selected" : ""}>Expo TuBoda</option>
+                        <option value="Otro" ${f.expoContrato === "Otro" ? "selected" : ""}>Otro</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="inputNumeroContrato" style="display:block;font-size:0.75rem;font-weight:500;color:#374151;margin-bottom:0.25rem;">Número de contrato *</label>
+                      <input id="inputNumeroContrato" type="text" required value="${escHtml(f.numeroContrato)}" placeholder="Ej. SB-2026-089" class="input font-mono" />
+                    </div>
+                    <div>
+                      <label for="inputTelefono" style="display:block;font-size:0.75rem;font-weight:500;color:#374151;margin-bottom:0.25rem;">Teléfono *</label>
+                      <input id="inputTelefono" type="tel" required value="${escHtml(f.telefono)}" placeholder="Ej. 55 1234 5678" class="input" />
+                    </div>
+                    <div>
+                      <label for="inputPaqueteContratado" style="display:block;font-size:0.75rem;font-weight:500;color:#374151;margin-bottom:0.25rem;">Paquete contratado *</label>
+                      <select id="inputPaqueteContratado" required class="select">
+                        <option value="Elite" ${f.paquete === "Elite" ? "selected" : ""}>Elite</option>
+                        <option value="Fashion" ${f.paquete === "Fashion" ? "selected" : ""}>Fashion</option>
+                        <option value="Bach" ${f.paquete === "Bach" ? "selected" : ""}>Bach</option>
+                        <option value="Paquete especial" ${f.paquete === "Paquete especial" ? "selected" : ""}>Paquete especial</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="inputTotalPaquete" style="display:block;font-size:0.75rem;font-weight:500;color:#374151;margin-bottom:0.25rem;">Precio total del paquete ($) *</label>
+                      <input id="inputTotalPaquete" type="number" required min="0" step="0.01" value="${escHtml(f.totalPaquete)}" placeholder="0.00" class="input font-mono tabular-nums" />
+                    </div>
+                    <div>
+                      <label for="inputApartado" style="display:block;font-size:0.75rem;font-weight:500;color:#374151;margin-bottom:0.25rem;">Apartado ($)</label>
+                      <input id="inputApartado" type="number" min="0" step="0.01" value="${escHtml(f.apartado)}" placeholder="0.00" class="input font-mono tabular-nums" style="color:#065f46;" />
+                    </div>
+                    <div>
+                      <label for="inputFechaEvento" style="display:block;font-size:0.75rem;font-weight:500;color:#374151;margin-bottom:0.25rem;">Fecha del evento *</label>
+                      <input id="inputFechaEvento" type="date" required value="${escHtml(f.fechaEvento)}" class="input" />
+                    </div>
+                    <div style="grid-column:1 / -1;">
+                      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.25rem;">
+                        <label for="inputDomicilioEvento" style="font-size:0.75rem;font-weight:500;color:#374151;">Domicilio del evento *</label>
+                        <a href="${mapsUrl(f.domicilioEvento)}" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem;font-weight:500;color:#be123c;text-decoration:underline;">Consultar en Google Maps / Cómo llegar</a>
+                      </div>
+                      <input id="inputDomicilioEvento" type="text" required value="${escHtml(f.domicilioEvento)}" placeholder="Calle, número, colonia, alcaldía/municipio" class="input" />
+                    </div>
+                    <div style="grid-column:1 / -1;border-radius:0.75rem;border:1px solid #fecdd3;background:rgba(255,241,242,.4);padding:0.75rem;">
+                      <div style="font-size:0.75rem;font-weight:500;color:#881337;margin-bottom:0.5rem;">
+                        Viáticos <span style="font-weight:400;color:#6b7280;">(independiente del precio del paquete y de los pagos parciales)</span>
+                      </div>
+                      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.75rem;">
+                        <div>
+                          <label for="inputViaticoMonto" style="display:block;font-size:0.75rem;font-weight:500;color:#374151;margin-bottom:0.25rem;">Monto de viáticos ($)</label>
+                          <input id="inputViaticoMonto" type="number" min="0" step="0.01" value="${escHtml(f.viaticoMonto)}" placeholder="0.00" class="input font-mono tabular-nums" />
+                        </div>
+                        <div>
+                          <label for="inputViaticoFecha" style="display:block;font-size:0.75rem;font-weight:500;color:#374151;margin-bottom:0.25rem;">Fecha en que pagó el viático</label>
+                          <input id="inputViaticoFecha" type="date" value="${escHtml(f.viaticoFecha)}" class="input" />
+                        </div>
+                        <div style="display:flex;align-items:flex-end;">
+                          <label style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.5rem 0.75rem;font-size:0.875rem;font-weight:400;color:#374151;cursor:pointer;">
+                            <input id="inputViaticoLiquidado" type="checkbox" ${f.viaticoLiquidado ? "checked" : ""} style="width:1rem;height:1rem;accent-color:#e11d48;" />
+                            Viático liquidado
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="border-radius:0.75rem;background:rgba(255,241,242,.5);border:1px solid #fecdd3;padding:1rem;display:flex;flex-direction:column;gap:0.75rem;">
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
+                      <div>
+                        <div style="font-size:0.75rem;font-weight:500;color:#881337;">Novia</div>
+                        <span style="font-size:0.75rem;font-weight:400;color:#9f1239;">Pagos parciales, fechas de pago y forma de pago</span>
+                      </div>
+                      <button type="button" id="addNoviaPagoBtn" class="btn btn-rose-soft" style="background:#fff;">+ Habilitar otro pago parcial</button>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0.75rem;">
+                      ${f.pagosParciales.map((p, idx) => `
+                        <div style="background:#fff;border:1px solid #fecdd3;border-radius:0.75rem;padding:0.75rem;display:flex;flex-direction:column;gap:0.5rem;">
+                          <div style="display:flex;align-items:center;justify-content:space-between;">
+                            <span style="font-size:0.75rem;font-weight:500;color:#374151;">Pago parcial #${idx + 1}</span>
+                            ${f.pagosParciales.length > 1 ? `<button type="button" data-del-form-pago="${idx}" style="background:none;border:0;font-size:0.75rem;color:#ef4444;text-decoration:underline;">Quitar</button>` : ""}
+                          </div>
+                          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.5rem;">
+                            <div>
+                              <label style="display:block;font-size:11px;color:#6b7280;margin-bottom:2px;">Monto ($)</label>
+                              <input type="number" step="0.01" min="0" data-form-pago="${idx}:monto" value="${escHtml(p.monto)}" placeholder="0.00" class="input-sm font-mono tabular-nums" style="width:100%;" />
+                            </div>
+                            <div>
+                              <label style="display:block;font-size:11px;color:#6b7280;margin-bottom:2px;">Fecha</label>
+                              <input type="date" data-form-pago="${idx}:fecha" value="${escHtml(p.fecha)}" class="input-sm" style="width:100%;" />
+                            </div>
+                            <div>
+                              <label style="display:block;font-size:11px;color:#6b7280;margin-bottom:2px;">Forma pago</label>
+                              <select data-form-pago="${idx}:formaPago" class="select-sm" style="width:100%;">
+                                <option value="Efectivo" ${p.formaPago === "Efectivo" ? "selected" : ""}>Efectivo</option>
+                                <option value="Transferencia" ${p.formaPago === "Transferencia" ? "selected" : ""}>Transferencia</option>
+                                <option value="Tarjeta de Crédito" ${p.formaPago === "Tarjeta de Crédito" ? "selected" : ""}>Tarjeta de Crédito</option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                      `).join("")}
+                    </div>
+                    <div style="padding-top:0.5rem;border-top:1px solid #fecdd3;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.75rem;font-size:0.75rem;">
+                      <div><span style="color:#4b5563;">Total abonado novia:</span> <span class="font-mono tabular-nums" style="color:#047857;font-size:0.875rem;font-weight:500;">${formatMXN(abonadoForm)}</span></div>
+                      <div><span style="color:#4b5563;">Restante por pagar:</span> <span class="font-mono tabular-nums" style="color:#111827;font-size:0.875rem;font-weight:500;">${formatMXN(saldoForm.restante)}</span></div>
+                      <div><span style="color:#4b5563;">Saldo liquidado novia:</span> <span style="color:${saldoForm.liquidado ? "#047857" : "#be123c"};font-size:0.875rem;font-weight:500;">${escHtml(saldoForm.etiqueta)}</span></div>
+                    </div>
+                  </div>
+
+                  <div class="card-chicas" style="display:flex;flex-direction:column;gap:0.875rem;">
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;border-bottom:1px solid #d1d5db;padding-bottom:0.75rem;">
+                      <div>
+                        <h3 style="font-size:0.875rem;font-weight:500;color:#111827;">Chicas Lindas</h3>
+                        <p style="font-size:0.75rem;color:#4b5563;">Gestión independiente del contrato de la novia: costo de paquete, apartado, fecha de pago y pagos parciales.</p>
+                      </div>
+                      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.625rem;">
+                        <div style="display:flex;align-items:center;gap:0.5rem;background:rgba(255,255,255,.85);border:1px solid #d1d5db;border-radius:0.75rem;padding:0.35rem 0.75rem;">
+                          <label for="inputCantidadChicasLindas" style="font-size:0.75rem;font-weight:500;color:#374151;">Cantidad:</label>
+                          <input id="inputCantidadChicasLindas" type="number" min="0" max="50" value="${f.chicasLindas.length}" class="input-sm font-mono" style="width:3.5rem;text-align:center;" />
+                        </div>
+                        <button type="button" id="addChicaFormBtn" class="btn btn-dark">+ Habilitar más Chicas Lindas</button>
+                      </div>
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:0.75rem;">
+                      ${f.chicasLindas.map((ch, cIdx) => {
+                        const info = calcChica(ch);
+                        const chPagos = ch.pagosParciales || [];
+                        return `
+                          <div style="background:rgba(255,255,255,.95);border:1px solid #d1d5db;border-radius:0.75rem;padding:0.875rem;display:flex;flex-direction:column;gap:0.75rem;">
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
+                              <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span style="font-size:0.75rem;font-weight:500;color:#111827;">Chica Linda #${cIdx + 1}</span>
+                                <input type="text" data-form-chica="${cIdx}:nombre" value="${escHtml(ch.nombre)}" class="input-sm" />
+                              </div>
+                              <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <span class="${info.estado.liquidado ? "badge-ok" : "badge-pending"}">${escHtml(info.estado.etiqueta)}</span>
+                                <button type="button" data-del-form-chica="${cIdx}" style="background:none;border:0;font-size:0.75rem;color:#dc2626;text-decoration:underline;">Eliminar</button>
+                              </div>
+                            </div>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.75rem;">
+                              <div>
+                                <label style="display:block;font-size:11px;font-weight:500;color:#374151;margin-bottom:2px;">Costo ($)</label>
+                                <input type="number" step="0.01" min="0" data-form-chica="${cIdx}:costo" value="${escHtml(ch.costo === 0 ? "" : ch.costo)}" placeholder="0.00" class="input-sm font-mono" style="width:100%;" />
+                              </div>
+                              <div>
+                                <label style="display:block;font-size:11px;font-weight:500;color:#374151;margin-bottom:2px;">Apartado ($)</label>
+                                <input type="number" step="0.01" min="0" data-form-chica="${cIdx}:apartado" value="${escHtml(ch.apartado === 0 ? "" : ch.apartado)}" placeholder="0.00" class="input-sm font-mono" style="width:100%;color:#065f46;" />
+                              </div>
+                              <div>
+                                <label style="display:block;font-size:11px;font-weight:500;color:#374151;margin-bottom:2px;">Fecha de pago</label>
+                                <input type="date" data-form-chica="${cIdx}:fechaPago" value="${escHtml(ch.fechaPago)}" class="input-sm" style="width:100%;" />
+                              </div>
+                            </div>
+                            <div style="display:flex;flex-direction:column;gap:0.4rem;">
+                              <div style="display:flex;align-items:center;justify-content:space-between;">
+                                <span style="font-size:11px;font-weight:500;color:#374151;">Pagos parciales</span>
+                                <button type="button" data-add-form-chica-pago="${cIdx}" class="btn btn-gray" style="padding:0.25rem 0.6rem;font-size:11px;">+ Agregar pago</button>
+                              </div>
+                              ${chPagos.map((cp, pIdx) => `
+                                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;background:#f9fafb;border:1px solid #e5e7eb;border-radius:0.5rem;padding:0.4rem;">
+                                  <span style="font-size:11px;font-weight:500;color:#4b5563;">Pago #${pIdx + 1}</span>
+                                  <input type="number" step="0.01" min="0" data-form-chica-pago="${cIdx}:${pIdx}:monto" value="${escHtml(cp.monto === 0 ? "" : cp.monto)}" placeholder="0.00" class="input-sm font-mono" style="width:6.5rem;" />
+                                  <input type="date" data-form-chica-pago="${cIdx}:${pIdx}:fecha" value="${escHtml(cp.fecha)}" class="input-sm" />
+                                  <select data-form-chica-pago="${cIdx}:${pIdx}:formaPago" class="select-sm">
+                                    <option value="Efectivo" ${cp.formaPago === "Efectivo" ? "selected" : ""}>Efectivo</option>
+                                    <option value="Transferencia" ${cp.formaPago === "Transferencia" ? "selected" : ""}>Transferencia</option>
+                                    <option value="Tarjeta de Crédito" ${cp.formaPago === "Tarjeta de Crédito" ? "selected" : ""}>Tarjeta de Crédito</option>
+                                  </select>
+                                  ${chPagos.length > 1 ? `<button type="button" data-del-form-chica-pago="${cIdx}:${pIdx}" style="background:none;border:0;font-size:0.75rem;color:#dc2626;text-decoration:underline;">Quitar</button>` : ""}
+                                </div>
+                              `).join("")}
+                            </div>
+                          </div>
+                        `;
+                      }).join("")}
+                    </div>
+
+                    <div style="padding-top:0.5rem;border-top:1px solid #d1d5db;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.75rem;font-size:0.75rem;">
+                      <div><span>Total paquetes Chicas Lindas:</span> <span class="font-mono tabular-nums" style="font-size:0.875rem;font-weight:500;">${formatMXN(resChicasForm.totalPaquetes)}</span></div>
+                      <div><span>Total abonado:</span> <span class="font-mono tabular-nums" style="color:#065f46;font-size:0.875rem;font-weight:500;">${formatMXN(resChicasForm.totalAbonado)}</span></div>
+                      <div><span>Estado saldo:</span> <span style="color:${resChicasForm.estado.liquidado ? "#065f46" : "#be123c"};font-size:0.875rem;font-weight:500;">${escHtml(resChicasForm.estado.etiqueta)}</span></div>
+                    </div>
+                  </div>
+
+                  <div class="grid-form">
+                    <div>
+                      <label for="inputCitaPruebaMyP" style="display:block;font-size:0.75rem;font-weight:500;color:#374151;margin-bottom:0.25rem;">Cita prueba maquillaje y peinado</label>
+                      <input id="inputCitaPruebaMyP" type="date" value="${escHtml(f.citaPruebaMyP)}" class="input" />
+                    </div>
+                    <div>
+                      <label for="inputCitaFacial" style="display:block;font-size:0.75rem;font-weight:500;color:#374151;margin-bottom:0.25rem;">Cita facial</label>
+                      <input id="inputCitaFacial" type="date" value="${escHtml(f.citaFacial)}" class="input" />
+                    </div>
+                    <div>
+                      <label for="inputMaquillista" style="display:block;font-size:0.75rem;font-weight:500;color:#374151;margin-bottom:0.25rem;">Maquillista del evento</label>
+                      <input id="inputMaquillista" type="text" value="${escHtml(f.maquillista)}" placeholder="Nombre del maquillista" class="input" />
+                    </div>
+                    <div>
+                      <label for="inputEstilista" style="display:block;font-size:0.75rem;font-weight:500;color:#374151;margin-bottom:0.25rem;">Estilista (peinado)</label>
+                      <input id="inputEstilista" type="text" value="${escHtml(f.estilista)}" placeholder="Nombre del estilista" class="input" />
+                    </div>
+                    <div class="col-span-2-sm">
+                      <label for="inputComentarios" style="display:block;font-size:0.75rem;font-weight:500;color:#374151;margin-bottom:0.25rem;">Comentarios</label>
+                      <input id="inputComentarios" type="text" value="${escHtml(f.comentarios)}" placeholder="Notas adicionales, preferencias, horarios..." class="input" />
+                    </div>
+                    <div class="col-span-2-sm" style="display:flex;align-items:flex-end;gap:0.5rem;">
+                      ${state.editingId ? `<button type="button" id="cancelEditFormBtn" class="btn btn-gray" style="padding:0.625rem 1rem;font-size:0.875rem;">Cancelar</button>` : ""}
+                      <button type="submit" class="btn btn-dark" style="width:100%;padding:0.625rem 1.5rem;font-size:0.875rem;">
+                        ${state.editingId ? "Guardar cambios en perfil" : "Agregar novia a la lista"}
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              ` : ""}
+            </section>
+
+            <section aria-label="Lista de contratos" class="card" style="overflow:hidden;">
+              <div style="padding:1rem 1.25rem;border-bottom:1px solid #f3f4f6;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;background:rgba(255,241,242,.4);">
+                <div>
+                  <h2 style="font-size:1rem;font-weight:500;color:#111827;">Lista de contratos (${filtradas.length})</h2>
+                  <p style="font-size:0.75rem;color:#6b7280;margin-top:2px;">Elige vista en tarjetas para lectura rápida en smartphones o tabla completa editable.</p>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;">
+                  <div style="display:inline-flex;padding:0.25rem;background:rgba(255,228,230,.7);border:1px solid #fecdd3;border-radius:0.75rem;">
+                    <button type="button" id="viewTarjetasBtn" class="btn" style="padding:0.35rem 0.75rem;${state.vistaActual === "tarjetas" ? "background:#fff;color:#111827;box-shadow:0 1px 2px rgba(0,0,0,.06);" : "background:transparent;color:#4b5563;"}">Tarjetas</button>
+                    <button type="button" id="viewTablaBtn" class="btn" style="padding:0.35rem 0.75rem;${state.vistaActual === "tabla" ? "background:#fff;color:#111827;box-shadow:0 1px 2px rgba(0,0,0,.06);" : "background:transparent;color:#4b5563;"}">Tabla completa</button>
+                  </div>
+                  <button type="button" id="saveListBottomBtn" class="btn btn-rose-soft" style="background:#fff;">Guardar esta lista</button>
+                </div>
+              </div>
+
+              ${filtradas.length === 0 ? `
+                <div style="padding:3rem 1rem;text-align:center;">
+                  <h3 style="font-size:0.875rem;font-weight:500;color:#111827;">No hay contratos para mostrar</h3>
+                  <p style="font-size:0.75rem;color:#6b7280;margin-top:0.25rem;">Usa el formulario superior para agregar una novia o ajusta los filtros.</p>
+                </div>
+              ` : state.vistaActual === "tarjetas" ? `
+                <div class="grid-cards" style="padding:1rem;background:rgba(255,245,247,.35);">
+                  ${filtradas.map((c, idx) => {
+                    const tot = parseFloat(String(c.totalPaquete)) || 0;
+                    const ap = parseFloat(String(c.apartado)) || 0;
+                    const pag = totalPagadoNovia(c);
+                    const sal = calcSaldo(tot, pag);
+                    const pct = tot > 0 ? Math.min(100, Math.round((pag / tot) * 100)) : 0;
+                    const chicas = c.chicasLindas || [];
+                    const resCh = calcChicasResumen(chicas);
+                    const expanded = !!state.expandedCards[c.id];
+                    return `
+                      <article class="card" style="overflow:hidden;display:flex;flex-direction:column;">
+                        <div style="padding:1rem;border-bottom:1px solid #ffe4e6;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
+                          <div style="display:flex;align-items:center;gap:0.75rem;min-width:0;">
+                            <div style="width:3.5rem;height:3.5rem;border-radius:9999px;overflow:hidden;background:#fff1f2;border:2px solid #fecdd3;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+                              ${c.fotoPerfil
+                                ? `<img src="${c.fotoPerfil}" alt="${escHtml(c.nombre)}" style="width:100%;height:100%;object-fit:cover;" />`
+                                : `<span class="font-brand" style="font-weight:500;font-size:0.875rem;color:#be123c;">${escHtml(getInitials(c.nombre))}</span>`
+                              }
+                            </div>
+                            <div style="min-width:0;">
+                              <div style="display:flex;align-items:center;gap:0.4rem;">
+                                <span class="font-mono" style="font-size:0.75rem;color:#9ca3af;">#${idx + 1}</span>
+                                <h3 class="truncate" style="font-size:1rem;font-weight:500;color:#111827;">${escHtml(c.nombre)}</h3>
+                              </div>
+                              <p class="truncate" style="font-size:0.75rem;color:#4b5563;margin-top:2px;">
+                                <span class="font-mono" style="font-weight:500;color:#1f2937;">${escHtml(c.numeroContrato || "Sin contrato")}</span> · ${escHtml(c.paquete)} · ${escHtml(c.expoContrato || "Otro")}
+                              </p>
+                              <p style="font-size:0.75rem;color:#6b7280;margin-top:2px;">${escHtml(c.telefono || "Sin teléfono")} · Evento: ${escHtml(c.fechaEvento || "Sin fecha")}</p>
+                            </div>
+                          </div>
+                          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem;">
+                            <span class="${sal.liquidado ? "badge-ok" : "badge-pending"}">${sal.liquidado ? "Liquidado ($0.00)" : "Resta " + formatMXN(sal.restante)}</span>
+                            <div style="display:flex;gap:0.375rem;">
+                              <button type="button" data-edit-client="${escHtml(c.id)}" class="btn btn-gray" style="padding:0.35rem 0.65rem;">Editar perfil</button>
+                              <button type="button" data-del-client="${escHtml(c.id)}" class="btn btn-danger-soft" style="padding:0.35rem 0.65rem;">Borrar</button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div style="padding:1rem;display:flex;flex-direction:column;gap:0.75rem;">
+                          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.5rem;font-size:0.75rem;">
+                            <div>
+                              <span style="color:#6b7280;display:block;">Paquete novia</span>
+                              <span class="font-mono tabular-nums" style="font-size:0.875rem;font-weight:500;color:#111827;">${formatMXN(tot)}</span>
+                            </div>
+                            <div>
+                              <span style="color:#6b7280;display:block;">Total pagado</span>
+                              <span class="font-mono tabular-nums" style="font-size:0.875rem;font-weight:500;color:#047857;">${formatMXN(pag)}</span>
+                            </div>
+                            <div>
+                              <span style="color:#6b7280;display:block;">Chicas Lindas (${chicas.length})</span>
+                              <span class="font-mono tabular-nums" style="font-size:0.875rem;font-weight:500;color:${resCh.estado.liquidado ? "#047857" : "#1f2937"};">
+                                ${chicas.length === 0 ? "$0.00" : resCh.estado.liquidado ? "Liquidado" : "Resta " + formatMXN(resCh.estado.restante)}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div>
+                            <div style="width:100%;height:0.5rem;background:#ffe4e6;border-radius:9999px;overflow:hidden;">
+                              <div style="height:100%;width:${pct}%;background:${sal.liquidado ? "#10b981" : "#f43f5e"};"></div>
+                            </div>
+                            <div class="font-mono tabular-nums" style="display:flex;justify-content:space-between;font-size:11px;color:#6b7280;margin-top:0.25rem;">
+                              <span>Apartado: ${formatMXN(ap)}</span>
+                              <span>${pct}% cubierto</span>
+                            </div>
+                          </div>
+
+                          <div style="padding-top:0.5rem;border-top:1px solid #f3f4f6;display:flex;flex-direction:column;gap:0.25rem;font-size:0.75rem;color:#4b5563;">
+                            <div><span style="color:#1f2937;font-weight:500;">Equipo:</span> ${escHtml(c.maquillista || "—")} / ${escHtml(c.estilista || "—")} · <span style="color:#1f2937;font-weight:500;">Citas:</span> MyP ${escHtml(c.citaPruebaMyP || "—")} · Facial ${escHtml(c.citaFacial || "—")}</div>
+                            <div><span style="color:#1f2937;font-weight:500;">Viáticos:</span> ${escHtml(formatViaticos(c))}</div>
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
+                              <span><span style="color:#1f2937;font-weight:500;">Lugar:</span> ${escHtml(c.domicilioEvento || "Sin domicilio")}</span>
+                              <a href="${mapsUrl(c.domicilioEvento)}" target="_blank" rel="noopener noreferrer" style="font-weight:500;color:#be123c;text-decoration:underline;">Google Maps</a>
+                            </div>
+                            ${c.comentarios ? `<div style="background:rgba(255,241,242,.5);border-radius:0.5rem;padding:0.35rem 0.6rem;"><span style="color:#1f2937;font-weight:500;">Notas:</span> ${escHtml(c.comentarios)}</div>` : ""}
+                          </div>
+
+                          <button type="button" data-toggle-card="${escHtml(c.id)}" class="btn btn-gray" style="width:100%;border-color:#e5e7eb;">
+                            ${expanded ? "Ocultar detalle de pagos y Chicas Lindas" : "Administrar pagos parciales y Chicas Lindas"}
+                          </button>
+
+                          ${expanded ? `
+                            <div style="padding-top:0.75rem;border-top:1px solid #ffe4e6;display:flex;flex-direction:column;gap:0.875rem;">
+                              <div style="display:flex;flex-direction:column;gap:0.5rem;">
+                                <div style="display:flex;align-items:center;justify-content:space-between;">
+                                  <span style="font-size:0.75rem;font-weight:500;color:#881337;">Pagos parciales novia</span>
+                                  <button type="button" data-card-add-pago="${escHtml(c.id)}" class="btn btn-rose-soft" style="padding:0.25rem 0.6rem;">+ Pago parcial</button>
+                                </div>
+                                ${(c.pagosParciales || []).map((p, pIdx) => `
+                                  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.375rem;background:rgba(255,241,242,.5);border:1px solid #fecdd3;border-radius:0.5rem;padding:0.45rem;">
+                                    <span style="font-size:11px;font-weight:500;color:#6b7280;">#${pIdx + 1}</span>
+                                    <input type="number" step="0.01" min="0" data-card-pago="${escHtml(c.id)}:${pIdx}:monto" value="${escHtml(p.monto === 0 ? "" : p.monto)}" placeholder="0.00" class="input-sm font-mono" style="width:5.5rem;" />
+                                    <input type="date" data-card-pago="${escHtml(c.id)}:${pIdx}:fecha" value="${escHtml(p.fecha)}" class="input-sm" />
+                                    <select data-card-pago="${escHtml(c.id)}:${pIdx}:formaPago" class="select-sm">
+                                      <option value="Efectivo" ${p.formaPago === "Efectivo" ? "selected" : ""}>Efectivo</option>
+                                      <option value="Transferencia" ${p.formaPago === "Transferencia" ? "selected" : ""}>Transferencia</option>
+                                      <option value="Tarjeta de Crédito" ${p.formaPago === "Tarjeta de Crédito" ? "selected" : ""}>Tarjeta de Crédito</option>
+                                    </select>
+                                    ${(c.pagosParciales || []).length > 1 ? `<button type="button" data-card-del-pago="${escHtml(c.id)}:${pIdx}" style="background:none;border:0;color:#ef4444;font-size:0.75rem;padding:0 0.25rem;">✕</button>` : ""}
+                                  </div>
+                                `).join("")}
+                              </div>
+
+                              <div style="background:rgba(229,231,235,.75);border:1px solid #d1d5db;border-radius:0.75rem;padding:0.75rem;display:flex;flex-direction:column;gap:0.5rem;">
+                                <div style="display:flex;align-items:center;justify-content:space-between;">
+                                  <span style="font-size:0.75rem;font-weight:500;color:#111827;">Chicas Lindas (${chicas.length})</span>
+                                  <button type="button" data-card-add-chica="${escHtml(c.id)}" class="btn btn-dark" style="padding:0.25rem 0.6rem;">+ Habilitar Chica Linda</button>
+                                </div>
+                                ${chicas.map((ch, chIdx) => {
+                                  const info = calcChica(ch);
+                                  const chPagos = ch.pagosParciales || [];
+                                  return `
+                                    <div style="background:#fff;border:1px solid #d1d5db;border-radius:0.5rem;padding:0.625rem;display:flex;flex-direction:column;gap:0.5rem;">
+                                      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+                                        <input type="text" data-card-chica="${escHtml(c.id)}:${chIdx}:nombre" value="${escHtml(ch.nombre)}" class="input-sm" style="flex:1;" />
+                                        <span style="font-size:11px;font-weight:500;color:${info.estado.liquidado ? "#047857" : "#be123c"};">${escHtml(info.estado.etiqueta)}</span>
+                                        <button type="button" data-card-del-chica="${escHtml(c.id)}:${chIdx}" style="background:none;border:0;color:#dc2626;font-size:0.75rem;">✕</button>
+                                      </div>
+                                      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.4rem;font-size:11px;">
+                                        <div>
+                                          <span style="color:#6b7280;display:block;">Costo</span>
+                                          <input type="number" step="0.01" min="0" data-card-chica="${escHtml(c.id)}:${chIdx}:costo" value="${escHtml(ch.costo === 0 ? "" : ch.costo)}" placeholder="0.00" class="input-sm font-mono" style="width:100%;" />
+                                        </div>
+                                        <div>
+                                          <span style="color:#6b7280;display:block;">Apartado</span>
+                                          <input type="number" step="0.01" min="0" data-card-chica="${escHtml(c.id)}:${chIdx}:apartado" value="${escHtml(ch.apartado === 0 ? "" : ch.apartado)}" placeholder="0.00" class="input-sm font-mono" style="width:100%;color:#065f46;" />
+                                        </div>
+                                        <div>
+                                          <span style="color:#6b7280;display:block;">Fecha</span>
+                                          <input type="date" data-card-chica="${escHtml(c.id)}:${chIdx}:fechaPago" value="${escHtml(ch.fechaPago)}" class="input-sm" style="width:100%;" />
+                                        </div>
+                                      </div>
+                                      <div>
+                                        <button type="button" data-card-add-chica-pago="${escHtml(c.id)}:${chIdx}" style="background:none;border:0;font-size:11px;font-weight:500;text-decoration:underline;">+ Agregar pago</button>
+                                      </div>
+                                      ${chPagos.map((cp, pIdx) => `
+                                        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.25rem;background:#f9fafb;border:1px solid #e5e7eb;border-radius:0.375rem;padding:0.25rem 0.4rem;">
+                                          <span style="font-size:10px;font-weight:500;color:#6b7280;">P${pIdx + 1}</span>
+                                          <input type="number" step="0.01" min="0" data-card-chica-pago="${escHtml(c.id)}:${chIdx}:${pIdx}:monto" value="${escHtml(cp.monto === 0 ? "" : cp.monto)}" placeholder="0.00" class="input-sm font-mono" style="width:5rem;font-size:11px;" />
+                                          <input type="date" data-card-chica-pago="${escHtml(c.id)}:${chIdx}:${pIdx}:fecha" value="${escHtml(cp.fecha)}" class="input-sm" style="font-size:11px;" />
+                                          <select data-card-chica-pago="${escHtml(c.id)}:${chIdx}:${pIdx}:formaPago" class="select-sm" style="font-size:11px;">
+                                            <option value="Efectivo" ${cp.formaPago === "Efectivo" ? "selected" : ""}>Efectivo</option>
+                                            <option value="Transferencia" ${cp.formaPago === "Transferencia" ? "selected" : ""}>Transferencia</option>
+                                            <option value="Tarjeta de Crédito" ${cp.formaPago === "Tarjeta de Crédito" ? "selected" : ""}>Tarjeta de Crédito</option>
+                                          </select>
+                                          ${chPagos.length > 1 ? `<button type="button" data-card-del-chica-pago="${escHtml(c.id)}:${chIdx}:${pIdx}" style="background:none;border:0;color:#ef4444;font-size:0.75rem;">✕</button>` : ""}
+                                        </div>
+                                      `).join("")}
+                                    </div>
+                                  `;
+                                }).join("")}
+                              </div>
+                            </div>
+                          ` : ""}
+                        </div>
+                      </article>
+                    `;
+                  }).join("")}
+                </div>
+              ` : `
+                <div class="table-wrap">
+                  <table class="contracts-table">
+                    <thead>
+                      <tr>
+                        <th style="text-align:center;width:2.5rem;">#</th>
+                        <th>Novia y perfil</th>
+                        <th>Expo contrató</th>
+                        <th>No. contrato</th>
+                        <th>Teléfono</th>
+                        <th>Paquete</th>
+                        <th>Precio paquete</th>
+                        <th>Apartado ($)</th>
+                        <th>Pagos parciales novia</th>
+                        <th>Total pagado novia</th>
+                        <th>Saldo liquidado novia</th>
+                        <th>Chicas Lindas</th>
+                        <th>Saldo Chicas Lindas</th>
+                        <th>Fecha evento</th>
+                        <th>Domicilio y Google Maps</th>
+                        <th>Prueba MyP</th>
+                        <th>Cita facial</th>
+                        <th>Maquillista</th>
+                        <th>Estilista</th>
+                        <th>Comentarios</th>
+                        <th style="text-align:center;">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${filtradas.map((c, idx) => {
+                        const tot = parseFloat(String(c.totalPaquete)) || 0;
+                        const ap = parseFloat(String(c.apartado)) || 0;
+                        const pag = totalPagadoNovia(c);
+                        const sal = calcSaldo(tot, pag);
+                        const chicas = c.chicasLindas || [];
+                        const resCh = calcChicasResumen(chicas);
+                        return `
+                          <tr>
+                            <td class="font-mono" style="text-align:center;font-size:0.75rem;color:#9ca3af;">${idx + 1}</td>
+                            <td>
+                              <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <button type="button" data-edit-client="${escHtml(c.id)}" style="width:2.25rem;height:2.25rem;border-radius:9999px;overflow:hidden;background:#fff1f2;border:1px solid #fecdd3;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+                                  ${c.fotoPerfil ? `<img src="${c.fotoPerfil}" alt="" style="width:100%;height:100%;object-fit:cover;" />` : `<span style="font-size:11px;font-weight:500;color:#be123c;">${escHtml(getInitials(c.nombre))}</span>`}
+                                </button>
+                                <input type="text" data-tbl-field="${escHtml(c.id)}:nombre" value="${escHtml(c.nombre)}" class="editable-cell" style="width:10rem;" />
+                              </div>
+                            </td>
+                            <td>
+                              <select data-tbl-field="${escHtml(c.id)}:expoContrato" class="editable-cell" style="width:9rem;border-color:#e5e7eb;font-size:0.75rem;">
+                                <option value="Expo me Caso" ${c.expoContrato === "Expo me Caso" ? "selected" : ""}>Expo me Caso</option>
+                                <option value="Expo TuBoda" ${c.expoContrato === "Expo TuBoda" ? "selected" : ""}>Expo TuBoda</option>
+                                <option value="Otro" ${c.expoContrato === "Otro" ? "selected" : ""}>Otro</option>
+                              </select>
+                            </td>
+                            <td><input type="text" data-tbl-field="${escHtml(c.id)}:numeroContrato" value="${escHtml(c.numeroContrato)}" class="editable-cell font-mono" style="width:7rem;font-size:0.75rem;" /></td>
+                            <td><input type="tel" data-tbl-field="${escHtml(c.id)}:telefono" value="${escHtml(c.telefono)}" class="editable-cell" style="width:8rem;font-size:0.75rem;" /></td>
+                            <td>
+                              <select data-tbl-field="${escHtml(c.id)}:paquete" class="editable-cell" style="width:9rem;background:rgba(255,241,242,.5);border-color:#fecdd3;font-size:0.75rem;">
+                                <option value="Elite" ${c.paquete === "Elite" ? "selected" : ""}>Elite</option>
+                                <option value="Fashion" ${c.paquete === "Fashion" ? "selected" : ""}>Fashion</option>
+                                <option value="Bach" ${c.paquete === "Bach" ? "selected" : ""}>Bach</option>
+                                <option value="Paquete especial" ${c.paquete === "Paquete especial" ? "selected" : ""}>Paquete especial</option>
+                              </select>
+                            </td>
+                            <td><input type="number" step="0.01" min="0" data-tbl-num="${escHtml(c.id)}:totalPaquete" value="${escHtml(tot === 0 ? "" : tot)}" placeholder="0.00" class="editable-cell font-mono" style="width:7rem;" /></td>
+                            <td><input type="number" step="0.01" min="0" data-tbl-num="${escHtml(c.id)}:apartado" value="${escHtml(ap === 0 ? "" : ap)}" placeholder="0.00" class="editable-cell font-mono" style="width:7rem;color:#065f46;" /></td>
+                            <td>
+                              <div style="display:flex;flex-direction:column;gap:0.35rem;min-width:360px;">
+                                ${(c.pagosParciales || []).map((p, pIdx) => `
+                                  <div style="display:flex;align-items:center;gap:0.35rem;background:rgba(255,241,242,.6);border:1px solid #fecdd3;border-radius:0.5rem;padding:0.3rem;">
+                                    <span style="font-size:10px;font-weight:500;color:#6b7280;">#${pIdx + 1}</span>
+                                    <input type="number" step="0.01" min="0" data-card-pago="${escHtml(c.id)}:${pIdx}:monto" value="${escHtml(p.monto === 0 ? "" : p.monto)}" placeholder="0.00" class="input-sm font-mono" style="width:5.5rem;" />
+                                    <input type="date" data-card-pago="${escHtml(c.id)}:${pIdx}:fecha" value="${escHtml(p.fecha)}" class="input-sm" />
+                                    <select data-card-pago="${escHtml(c.id)}:${pIdx}:formaPago" class="select-sm">
+                                      <option value="Efectivo" ${p.formaPago === "Efectivo" ? "selected" : ""}>Efectivo</option>
+                                      <option value="Transferencia" ${p.formaPago === "Transferencia" ? "selected" : ""}>Transferencia</option>
+                                      <option value="Tarjeta de Crédito" ${p.formaPago === "Tarjeta de Crédito" ? "selected" : ""}>Tarjeta de Crédito</option>
+                                    </select>
+                                    ${(c.pagosParciales || []).length > 1 ? `<button type="button" data-card-del-pago="${escHtml(c.id)}:${pIdx}" style="background:none;border:0;color:#ef4444;font-size:0.75rem;">✕</button>` : ""}
+                                  </div>
+                                `).join("")}
+                                <button type="button" data-card-add-pago="${escHtml(c.id)}" class="btn btn-rose-soft" style="align-self:flex-start;padding:0.2rem 0.5rem;font-size:11px;">+ Pago parcial</button>
+                              </div>
+                            </td>
+                            <td class="font-mono tabular-nums" style="font-weight:500;color:#047857;white-space:nowrap;">${formatMXN(pag)}</td>
+                            <td style="white-space:nowrap;"><span class="${sal.liquidado ? "badge-ok" : "badge-pending"}">${escHtml(sal.etiqueta)}</span></td>
+                            <td>
+                              <div style="display:flex;flex-direction:column;gap:0.35rem;min-width:300px;">
+                                <div class="font-mono" style="font-size:11px;font-weight:500;color:#374151;">Cantidad: ${chicas.length} · Total: ${formatMXN(resCh.totalPaquetes)} · Pagado: ${formatMXN(resCh.totalAbonado)}</div>
+                                ${chicas.map((ch, chIdx) => {
+                                  const info = calcChica(ch);
+                                  return `
+                                    <div style="background:rgba(229,231,235,.8);border:1px solid #d1d5db;border-radius:0.5rem;padding:0.45rem;">
+                                      <div style="display:flex;justify-content:space-between;gap:0.25rem;margin-bottom:0.25rem;">
+                                        <input type="text" data-card-chica="${escHtml(c.id)}:${chIdx}:nombre" value="${escHtml(ch.nombre)}" class="input-sm" style="width:9rem;" />
+                                        <button type="button" data-card-del-chica="${escHtml(c.id)}:${chIdx}" style="background:none;border:0;color:#dc2626;font-size:11px;">✕</button>
+                                      </div>
+                                      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.25rem;font-size:10px;">
+                                        <input type="number" step="0.01" min="0" data-card-chica="${escHtml(c.id)}:${chIdx}:costo" value="${escHtml(ch.costo === 0 ? "" : ch.costo)}" placeholder="Costo" class="input-sm font-mono" />
+                                        <input type="number" step="0.01" min="0" data-card-chica="${escHtml(c.id)}:${chIdx}:apartado" value="${escHtml(ch.apartado === 0 ? "" : ch.apartado)}" placeholder="Apartado" class="input-sm font-mono" />
+                                        <input type="date" data-card-chica="${escHtml(c.id)}:${chIdx}:fechaPago" value="${escHtml(ch.fechaPago)}" class="input-sm" />
+                                      </div>
+                                      <div style="font-size:10px;font-weight:500;margin-top:0.25rem;color:${info.estado.liquidado ? "#065f46" : "#be123c"};">${escHtml(info.estado.etiqueta)}</div>
+                                    </div>
+                                  `;
+                                }).join("")}
+                                <button type="button" data-card-add-chica="${escHtml(c.id)}" class="btn btn-gray" style="align-self:flex-start;padding:0.2rem 0.5rem;font-size:11px;">+ Habilitar Chica Linda</button>
+                              </div>
+                            </td>
+                            <td style="white-space:nowrap;"><span class="${resCh.estado.liquidado ? "badge-ok" : "badge-pending"}">${escHtml(resCh.estado.etiqueta)}</span></td>
+                            <td><input type="date" data-tbl-field="${escHtml(c.id)}:fechaEvento" value="${escHtml(c.fechaEvento)}" class="editable-cell" style="font-size:0.75rem;" /></td>
+                            <td>
+                              <div style="width:15rem;">
+                                <input type="text" data-tbl-field="${escHtml(c.id)}:domicilioEvento" value="${escHtml(c.domicilioEvento)}" class="editable-cell" style="width:100%;font-size:0.75rem;" />
+                                <a href="${mapsUrl(c.domicilioEvento)}" target="_blank" rel="noopener noreferrer" style="font-size:11px;font-weight:500;color:#be123c;padding-left:0.5rem;text-decoration:underline;">Ver en Google Maps</a>
+                              </div>
+                            </td>
+                            <td><input type="date" data-tbl-field="${escHtml(c.id)}:citaPruebaMyP" value="${escHtml(c.citaPruebaMyP)}" class="editable-cell" style="font-size:0.75rem;" /></td>
+                            <td><input type="date" data-tbl-field="${escHtml(c.id)}:citaFacial" value="${escHtml(c.citaFacial)}" class="editable-cell" style="font-size:0.75rem;" /></td>
+                            <td><input type="text" data-tbl-field="${escHtml(c.id)}:maquillista" value="${escHtml(c.maquillista)}" class="editable-cell" style="width:9rem;font-size:0.75rem;" /></td>
+                            <td><input type="text" data-tbl-field="${escHtml(c.id)}:estilista" value="${escHtml(c.estilista)}" class="editable-cell" style="width:9rem;font-size:0.75rem;" /></td>
+                            <td><input type="text" data-tbl-field="${escHtml(c.id)}:comentarios" value="${escHtml(c.comentarios)}" class="editable-cell" style="width:13rem;font-size:0.75rem;" /></td>
+                            <td style="text-align:center;">
+                              <div style="display:flex;gap:0.25rem;justify-content:center;">
+                                <button type="button" data-edit-client="${escHtml(c.id)}" class="btn btn-gray" style="padding:0.25rem 0.5rem;">Editar</button>
+                                <button type="button" data-del-client="${escHtml(c.id)}" class="btn btn-danger-soft" style="padding:0.25rem 0.5rem;">Borrar</button>
+                              </div>
+                            </td>
+                          </tr>
+                        `;
+                      }).join("")}
+                    </tbody>
+                  </table>
+                </div>
+              `}
+            </section>
+          `;
+
+          bindEvents();
+          restoreFocusState(focusInfo);
+        }
+
+        function updateClientById(id, updater) {
+          state.clientas = state.clientas.map(c => c.id === id ? updater(c) : c);
+          persist();
+        }
+
+        function bindEvents() {
+          document.getElementById("adminToggleBtn").onclick = () => {
+            if (state.isAdmin) {
+              openConfirmModal(
+                "Cerrar sesión de administrador",
+                "¿Deseas salir del modo administrador? Las herramientas ocultas y el Espacio del Administrador se bloquearán de nuevo.",
+                () => {
+                  state.isAdmin = false;
+                  state.adminToolsExpanded = false;
+                  try { sessionStorage.removeItem(SESSION_ADMIN); } catch {}
+                  render();
+                  showToast("Sesión de administrador cerrada");
+                }
+              );
+            } else {
+              openAdminLoginModal();
+            }
+          };
+
+          const fileInp = document.getElementById("fotoFileInput");
+          const openPicker = () => fileInp?.click();
+          document.getElementById("avatarUploadBtn").onclick = openPicker;
+          document.getElementById("cameraBadgeBtn").onclick = openPicker;
+          document.getElementById("uploadPhotoTextBtn").onclick = openPicker;
+          fileInp.onchange = async e => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+              state.fotoPerfil = await compressImage(file);
+              render();
+              showToast("Foto de perfil cargada");
+            } catch {
+              showToast("No se pudo procesar la foto");
+            }
+          };
+          const remPhoto = document.getElementById("removePhotoBtn");
+          if (remPhoto) remPhoto.onclick = () => { state.fotoPerfil = ""; render(); };
+
+          document.getElementById("nuevoPerfilBtn").onclick = () => {
+            resetForm();
+            render();
+            showToast("Nuevo perfil listo");
+          };
+
+          document.getElementById("filterSearchInp").oninput = e => {
+            state.filters.busqueda = e.target.value;
+            render();
+          };
+          document.getElementById("filterPaqueteSel").onchange = e => { state.filters.paquete = e.target.value; render(); };
+          document.getElementById("filterExpoSel").onchange = e => { state.filters.expo = e.target.value; render(); };
+          document.getElementById("filterSaldoSel").onchange = e => { state.filters.saldo = e.target.value; render(); };
+          document.getElementById("filterOrdenSel").onchange = e => { state.filters.orden = e.target.value; render(); };
+          document.getElementById("filterResetBtn").onclick = () => {
+            state.filters = { busqueda: "", paquete: "ALL", expo: "ALL", saldo: "ALL", orden: "recientes" };
+            render();
+          };
+          document.getElementById("saveListTopBtn").onclick = openSaveListModal;
+          document.getElementById("saveListBottomBtn").onclick = openSaveListModal;
+
+          if (state.isAdmin) {
+            document.getElementById("toggleAdminToolsBtn").onclick = () => {
+              state.adminToolsExpanded = !state.adminToolsExpanded;
+              render();
+            };
+            if (state.adminToolsExpanded) {
+              document.getElementById("toolConsultListsBtn").onclick = openConsultListsModal;
+              document.getElementById("toolDownloadHtmlBtn").onclick = downloadPortableHTML;
+              document.getElementById("toolExportCsvBtn").onclick = () => {
+                const list = getFilteredClients();
+                if (!list.length) { showToast("No hay contratos para exportar"); return; }
+                triggerDownload(buildCSV(list), `BACH_Studio_Contratos_${todayISO()}.csv`, "text/csv;charset=utf-8;");
+                showToast("CSV descargado");
+              };
+              document.getElementById("toolExportJsonBtn").onclick = () => {
+                triggerDownload(
+                  JSON.stringify({ app: "BACH Studio", exportedAt: new Date().toISOString(), clientas: state.clientas, listasGuardadas: state.listasGuardadas }, null, 2),
+                  `BACH_Studio_Respaldo_${todayISO()}.json`,
+                  "application/json"
+                );
+                showToast("Respaldo JSON descargado");
+              };
+              const jsonInp = document.getElementById("importJsonInput");
+              document.getElementById("toolImportJsonBtn").onclick = () => jsonInp?.click();
+              jsonInp.onchange = e => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                  try {
+                    const parsed = JSON.parse(String(reader.result || "{}"));
+                    if (Array.isArray(parsed.clientas)) {
+                      state.clientas = parsed.clientas.map(normalizeClient);
+                      if (Array.isArray(parsed.listasGuardadas)) state.listasGuardadas = parsed.listasGuardadas;
+                      state.selectedAdminId = state.clientas[0]?.id ?? null;
+                      if (state.editingId && !state.clientas.some(x => x.id === state.editingId)) resetForm();
+                      persist();
+                      render();
+                      showToast("Respaldo restaurado");
+                    } else {
+                      showToast("Archivo JSON inválido");
+                    }
+                  } catch {
+                    showToast("No se pudo leer el respaldo JSON");
+                  }
+                };
+                reader.readAsText(file);
+              };
+              document.getElementById("toolLoadDemoBtn").onclick = () => {
+                openConfirmModal("Cargar ejemplo", "Se agregarán contratos de ejemplo a tu lista.", () => {
+                  const demos = JSON.parse(JSON.stringify(DEMO_CLIENTAS)).map((d, i) => normalizeClient({ ...d, id: `demo-${Date.now()}-${i}` }));
+                  state.clientas = [...demos, ...state.clientas];
+                  if (!state.selectedAdminId) state.selectedAdminId = state.clientas[0]?.id ?? null;
+                  persist();
+                  render();
+                  showToast("Ejemplos cargados");
+                });
+              };
+              document.getElementById("toolClearAllBtn").onclick = () => {
+                openConfirmModal("Limpiar todos los contratos", "¿Seguro que deseas borrar todos los registros?", () => {
+                  state.clientas = [];
+                  state.selectedAdminId = null;
+                  resetForm();
+                  persist();
+                  render();
+                  showToast("Lista limpiada");
+                });
+              };
+            }
+
+            const adminSel = document.getElementById("adminSelectNovia");
+            if (adminSel) adminSel.onchange = e => { state.selectedAdminId = e.target.value; render(); };
+
+            const adminEditBtn = document.getElementById("adminEditCurrentBtn");
+            if (adminEditBtn) adminEditBtn.onclick = () => startEditClient(state.selectedAdminId);
+
+            const currentAdminClient = state.clientas.find(x => x.id === state.selectedAdminId);
+            if (currentAdminClient) {
+              document.querySelectorAll("[data-export-png]").forEach(b => b.onclick = () => exportCoordPNG(currentAdminClient));
+              document.querySelectorAll("[data-export-pdf]").forEach(b => b.onclick = () => exportCoordPDF(currentAdminClient));
+              document.querySelectorAll("[data-share-coord]").forEach(b => b.onclick = () => shareCoord(currentAdminClient));
+
+              const fechaEq = document.getElementById("coordCitaEquipoFecha");
+              if (fechaEq) fechaEq.onchange = () => {
+                const val = parseManualDate(fechaEq.value);
+                if (val === null) { showToast("Fecha inválida. Usa el formato dd/mm/aaaa"); render(); return; }
+                updateClientById(currentAdminClient.id, c => ({ ...c, citaEquipoFecha: val }));
+                render();
+              };
+
+              document.querySelectorAll("[data-coord-time]").forEach(inp => {
+                const field = inp.dataset.coordTime;
+                inp.onchange = () => {
+                  const val = parseManualTime(inp.value);
+                  if (val === null) { showToast("Hora inválida. Usa el formato HH:MM am/pm"); render(); return; }
+                  updateClientById(currentAdminClient.id, c => ({ ...c, [field]: val }));
+                  render();
+                };
+              });
+
+              const addTeamBtn = document.getElementById("addTeamBtn");
+              if (addTeamBtn) addTeamBtn.onclick = () => {
+                updateClientById(currentAdminClient.id, c => {
+                  const coord = normalizeCoord(c);
+                  coord.equipos.push({
+                    nombre: `Equipo ${coord.equipos.length + 1}`,
+                    turnos: [{ maquillista: "", peinador: "", horaInicio: "", horaFin: "", con: "Novia" }]
+                  });
+                  return { ...c, coord };
+                });
+                render();
+                showToast("Equipo agregado");
+              };
+
+              document.querySelectorAll("[data-team-name]").forEach(inp => {
+                inp.onchange = e => {
+                  const eIdx = parseInt(inp.dataset.teamName, 10);
+                  updateClientById(currentAdminClient.id, c => {
+                    const coord = normalizeCoord(c);
+                    coord.equipos[eIdx].nombre = e.target.value;
+                    return { ...c, coord };
+                  });
+                  render();
+                };
+              });
+
+              document.querySelectorAll("[data-del-team]").forEach(btn => {
+                btn.onclick = () => {
+                  const eIdx = parseInt(btn.dataset.delTeam, 10);
+                  updateClientById(currentAdminClient.id, c => {
+                    const coord = normalizeCoord(c);
+                    coord.equipos.splice(eIdx, 1);
+                    return { ...c, coord };
+                  });
+                  render();
+                  showToast("Equipo eliminado");
+                };
+              });
+
+              document.querySelectorAll("[data-add-turn]").forEach(btn => {
+                btn.onclick = () => {
+                  const eIdx = parseInt(btn.dataset.addTurn, 10);
+                  updateClientById(currentAdminClient.id, c => {
+                    const coord = normalizeCoord(c);
+                    const first = coord.equipos[eIdx].turnos[0] || { maquillista: "", peinador: "" };
+                    coord.equipos[eIdx].turnos.push({
+                      maquillista: first.maquillista || "",
+                      peinador: first.peinador || "",
+                      horaInicio: "",
+                      horaFin: "",
+                      con: "Mamá"
+                    });
+                    return { ...c, coord };
+                  });
+                  render();
+                };
+              });
+
+              document.querySelectorAll("[data-del-turn]").forEach(btn => {
+                btn.onclick = () => {
+                  const [eIdx, tIdx] = btn.dataset.delTurn.split(":").map(Number);
+                  updateClientById(currentAdminClient.id, c => {
+                    const coord = normalizeCoord(c);
+                    coord.equipos[eIdx].turnos.splice(tIdx, 1);
+                    return { ...c, coord };
+                  });
+                  render();
+                };
+              });
+
+              document.querySelectorAll("[data-turn-field]").forEach(el => {
+                el.onchange = e => {
+                  const [eStr, tStr, key] = el.dataset.turnField.split(":");
+                  const eIdx = Number(eStr), tIdx = Number(tStr);
+                  updateClientById(currentAdminClient.id, c => {
+                    const coord = normalizeCoord(c);
+                    coord.equipos[eIdx].turnos[tIdx][key] = e.target.value;
+                    return { ...c, coord };
+                  });
+                  render();
+                };
+              });
+
+              document.querySelectorAll("[data-turn-time]").forEach(inp => {
+                const [eStr, tStr, key] = inp.dataset.turnTime.split(":");
+                const eIdx = Number(eStr), tIdx = Number(tStr);
+                inp.onchange = () => {
+                  const val = parseManualTime(inp.value);
+                  if (val === null) { showToast("Hora inválida. Usa el formato HH:MM am/pm"); render(); return; }
+                  updateClientById(currentAdminClient.id, c => {
+                    const coord = normalizeCoord(c);
+                    coord.equipos[eIdx].turnos[tIdx][key] = val;
+                    return { ...c, coord };
+                  });
+                  render();
+                };
+              });
+
+              const novioChk = document.getElementById("novioArreglaChk");
+              if (novioChk) novioChk.onchange = e => {
+                updateClientById(currentAdminClient.id, c => {
+                  const coord = normalizeCoord(c);
+                  coord.novio.arregla = e.target.checked;
+                  return { ...c, coord };
+                });
+                render();
+              };
+
+              const novioPer = document.getElementById("novioPersonaInp");
+              if (novioPer) novioPer.onchange = e => {
+                updateClientById(currentAdminClient.id, c => {
+                  const coord = normalizeCoord(c);
+                  coord.novio.persona = e.target.value;
+                  return { ...c, coord };
+                });
+                render();
+              };
+
+              const novioTimeInp = document.querySelector("[data-novio-time]");
+              if (novioTimeInp) {
+                novioTimeInp.onchange = () => {
+                  const val = parseManualTime(novioTimeInp.value);
+                  if (val === null) { showToast("Hora inválida. Usa el formato HH:MM am/pm"); render(); return; }
+                  updateClientById(currentAdminClient.id, c => {
+                    const coord = normalizeCoord(c);
+                    coord.novio.hora = val;
+                    return { ...c, coord };
+                  });
+                  render();
+                };
+              }
+
+              const obsTxt = document.getElementById("coordObsTxt");
+              if (obsTxt) obsTxt.onchange = e => {
+                updateClientById(currentAdminClient.id, c => {
+                  const coord = normalizeCoord(c);
+                  coord.observaciones = e.target.value;
+                  return { ...c, coord };
+                });
+                render();
+              };
+            }
+          }
+
+          document.getElementById("toggleFormMinBtn").onclick = () => {
+            state.formMinimized = !state.formMinimized;
+            render();
+          };
+
+          const formEl = document.getElementById("contractForm");
+          if (formEl) {
+            const bindSimple = (id, key, isCheckbox = false) => {
+              const el = document.getElementById(id);
+              if (!el) return;
+              el.oninput = e => {
+                state.form[key] = isCheckbox ? e.target.checked : e.target.value;
+              };
+              el.onchange = e => {
+                state.form[key] = isCheckbox ? e.target.checked : e.target.value;
+                render();
+              };
+            };
+            bindSimple("inputNombreCliente", "nombre");
+            bindSimple("inputExpoContrato", "expoContrato");
+            bindSimple("inputNumeroContrato", "numeroContrato");
+            bindSimple("inputTelefono", "telefono");
+            bindSimple("inputPaqueteContratado", "paquete");
+            bindSimple("inputTotalPaquete", "totalPaquete");
+            bindSimple("inputApartado", "apartado");
+            bindSimple("inputFechaEvento", "fechaEvento");
+            bindSimple("inputDomicilioEvento", "domicilioEvento");
+            bindSimple("inputViaticoMonto", "viaticoMonto");
+            bindSimple("inputViaticoFecha", "viaticoFecha");
+            bindSimple("inputViaticoLiquidado", "viaticoLiquidado", true);
+            bindSimple("inputCitaPruebaMyP", "citaPruebaMyP");
+            bindSimple("inputCitaFacial", "citaFacial");
+            bindSimple("inputMaquillista", "maquillista");
+            bindSimple("inputEstilista", "estilista");
+            bindSimple("inputComentarios", "comentarios");
+
+            document.getElementById("addNoviaPagoBtn").onclick = () => {
+              state.form.pagosParciales.push({ monto: "", fecha: "", formaPago: "Efectivo" });
+              render();
+            };
+            document.querySelectorAll("[data-del-form-pago]").forEach(btn => {
+              btn.onclick = () => {
+                state.form.pagosParciales.splice(Number(btn.dataset.delFormPago), 1);
+                render();
+              };
+            });
+            document.querySelectorAll("[data-form-pago]").forEach(el => {
+              const [idxStr, key] = el.dataset.formPago.split(":");
+              const idx = Number(idxStr);
+              el.oninput = e => { state.form.pagosParciales[idx][key] = e.target.value; };
+              el.onchange = e => { state.form.pagosParciales[idx][key] = e.target.value; render(); };
+            });
+
+            const setChicasCount = count => {
+              if (isNaN(count)) return;
+              const clamped = Math.max(0, Math.min(50, count));
+              while (state.form.chicasLindas.length < clamped) {
+                state.form.chicasLindas.push({
+                  nombre: `Chica Linda #${state.form.chicasLindas.length + 1}`,
+                  costo: "",
+                  apartado: "",
+                  fechaPago: "",
+                  pagosParciales: [{ monto: "", fecha: "", formaPago: "Efectivo" }]
+                });
+              }
+              state.form.chicasLindas = state.form.chicasLindas.slice(0, clamped);
+              render();
+            };
+            document.getElementById("inputCantidadChicasLindas").onchange = e => setChicasCount(parseInt(e.target.value, 10));
+            document.getElementById("addChicaFormBtn").onclick = () => setChicasCount(state.form.chicasLindas.length + 1);
+
+            document.querySelectorAll("[data-del-form-chica]").forEach(btn => {
+              btn.onclick = () => {
+                state.form.chicasLindas.splice(Number(btn.dataset.delFormChica), 1);
+                render();
+              };
+            });
+            document.querySelectorAll("[data-form-chica]").forEach(el => {
+              const [idxStr, key] = el.dataset.formChica.split(":");
+              const idx = Number(idxStr);
+              el.oninput = e => { state.form.chicasLindas[idx][key] = e.target.value; };
+              el.onchange = e => { state.form.chicasLindas[idx][key] = e.target.value; render(); };
+            });
+            document.querySelectorAll("[data-add-form-chica-pago]").forEach(btn => {
+              btn.onclick = () => {
+                const idx = Number(btn.dataset.addFormChicaPago);
+                if (!Array.isArray(state.form.chicasLindas[idx].pagosParciales)) state.form.chicasLindas[idx].pagosParciales = [];
+                state.form.chicasLindas[idx].pagosParciales.push({ monto: "", fecha: todayISO(), formaPago: "Efectivo" });
+                render();
+              };
+            });
+            document.querySelectorAll("[data-del-form-chica-pago]").forEach(btn => {
+              btn.onclick = () => {
+                const [cIdx, pIdx] = btn.dataset.delFormChicaPago.split(":").map(Number);
+                state.form.chicasLindas[cIdx].pagosParciales.splice(pIdx, 1);
+                render();
+              };
+            });
+            document.querySelectorAll("[data-form-chica-pago]").forEach(el => {
+              const [cStr, pStr, key] = el.dataset.formChicaPago.split(":");
+              const cIdx = Number(cStr), pIdx = Number(pStr);
+              el.oninput = e => { state.form.chicasLindas[cIdx].pagosParciales[pIdx][key] = e.target.value; };
+              el.onchange = e => { state.form.chicasLindas[cIdx].pagosParciales[pIdx][key] = e.target.value; render(); };
+            });
+
+            const cancelBtn = document.getElementById("cancelEditFormBtn");
+            if (cancelBtn) cancelBtn.onclick = () => { resetForm(); render(); };
+
+            formEl.onsubmit = e => {
+              e.preventDefault();
+              const pagosClean = state.form.pagosParciales
+                .map(p => ({ monto: parseFloat(p.monto) || 0, fecha: p.fecha || "", formaPago: p.formaPago || "Efectivo" }))
+                .filter(p => p.monto > 0 || p.fecha !== "");
+              const chicasClean = state.form.chicasLindas.map(ch => ({
+                nombre: ch.nombre || "",
+                costo: parseFloat(ch.costo) || 0,
+                apartado: parseFloat(ch.apartado) || 0,
+                fechaPago: ch.fechaPago || "",
+                pagosParciales: (ch.pagosParciales || []).map(cp => ({
+                  monto: parseFloat(cp.monto) || 0,
+                  fecha: cp.fecha || "",
+                  formaPago: cp.formaPago || "Efectivo"
+                }))
+              }));
+              const existing = state.editingId ? state.clientas.find(x => x.id === state.editingId) : null;
+              const record = normalizeClient({
+                ...(existing || {}),
+                id: state.editingId || `cli-${Date.now()}`,
+                nombre: state.form.nombre.trim(),
+                fotoPerfil: state.fotoPerfil,
+                expoContrato: state.form.expoContrato,
+                numeroContrato: state.form.numeroContrato.trim(),
+                telefono: state.form.telefono.trim(),
+                paquete: state.form.paquete,
+                totalPaquete: parseFloat(state.form.totalPaquete) || 0,
+                apartado: parseFloat(state.form.apartado) || 0,
+                fechaEvento: state.form.fechaEvento,
+                domicilioEvento: state.form.domicilioEvento.trim(),
+                citaPruebaMyP: state.form.citaPruebaMyP,
+                citaFacial: state.form.citaFacial,
+                maquillista: state.form.maquillista.trim(),
+                estilista: state.form.estilista.trim(),
+                comentarios: state.form.comentarios.trim(),
+                pagosParciales: pagosClean.length ? pagosClean : [{ monto: 0, fecha: "", formaPago: "Efectivo" }],
+                chicasLindas: chicasClean,
+                viaticos: {
+                  monto: parseFloat(state.form.viaticoMonto) || 0,
+                  fechaPago: state.form.viaticoFecha,
+                  liquidado: state.form.viaticoLiquidado
+                }
+              });
+              if (state.editingId) {
+                state.clientas = state.clientas.map(x => x.id === state.editingId ? record : x);
+                showToast("Cambios guardados en el perfil");
+              } else {
+                state.clientas.unshift(record);
+                state.selectedAdminId = record.id;
+                showToast("Novia agregada — nuevo perfil listo");
+              }
+              resetForm();
+              persist();
+              render();
+            };
+          }
+
+          document.getElementById("viewTarjetasBtn").onclick = () => { state.vistaActual = "tarjetas"; render(); };
+          document.getElementById("viewTablaBtn").onclick = () => { state.vistaActual = "tabla"; render(); };
+
+          document.querySelectorAll("[data-edit-client]").forEach(btn => {
+            btn.onclick = () => startEditClient(btn.dataset.editClient);
+          });
+          document.querySelectorAll("[data-del-client]").forEach(btn => {
+            btn.onclick = () => {
+              const id = btn.dataset.delClient;
+              const target = state.clientas.find(x => x.id === id);
+              if (!target) return;
+              openConfirmModal("Eliminar contrato", `¿Deseas eliminar el contrato de "${target.nombre}"?`, () => {
+                state.clientas = state.clientas.filter(x => x.id !== id);
+                if (state.selectedAdminId === id) state.selectedAdminId = state.clientas[0]?.id ?? null;
+                if (state.editingId === id) resetForm();
+                persist();
+                render();
+                showToast("Contrato eliminado");
+              });
+            };
+          });
+          document.querySelectorAll("[data-toggle-card]").forEach(btn => {
+            btn.onclick = () => {
+              const id = btn.dataset.toggleCard;
+              state.expandedCards[id] = !state.expandedCards[id];
+              render();
+            };
+          });
+          document.querySelectorAll("[data-card-add-pago]").forEach(btn => {
+            btn.onclick = () => {
+              updateClientById(btn.dataset.cardAddPago, c => ({
+                ...c,
+                pagosParciales: [...(c.pagosParciales || []), { monto: 0, fecha: todayISO(), formaPago: "Efectivo" }]
+              }));
+              render();
+              showToast("Pago parcial habilitado");
+            };
+          });
+          document.querySelectorAll("[data-card-pago]").forEach(el => {
+            const [id, idxStr, key] = el.dataset.cardPago.split(":");
+            const idx = Number(idxStr);
+            el.onchange = e => {
+              const val = key === "monto" ? (parseFloat(e.target.value) || 0) : e.target.value;
+              updateClientById(id, c => ({
+                ...c,
+                pagosParciales: (c.pagosParciales || []).map((p, i) => i === idx ? { ...p, [key]: val } : p)
+              }));
+              render();
+            };
+          });
+          document.querySelectorAll("[data-card-del-pago]").forEach(btn => {
+            btn.onclick = () => {
+              const [id, idxStr] = btn.dataset.cardDelPago.split(":");
+              const idx = Number(idxStr);
+              updateClientById(id, c => ({
+                ...c,
+                pagosParciales: (c.pagosParciales || []).filter((_, i) => i !== idx)
+              }));
+              render();
+              showToast("Pago eliminado");
+            };
+          });
+          document.querySelectorAll("[data-card-add-chica]").forEach(btn => {
+            btn.onclick = () => {
+              updateClientById(btn.dataset.cardAddChica, c => {
+                const list = c.chicasLindas || [];
+                return {
+                  ...c,
+                  chicasLindas: [...list, { nombre: `Chica Linda #${list.length + 1}`, costo: 0, apartado: 0, fechaPago: "", pagosParciales: [{ monto: 0, fecha: "", formaPago: "Efectivo" }] }]
+                };
+              });
+              render();
+              showToast("Chica Linda agregada");
+            };
+          });
+          document.querySelectorAll("[data-card-del-chica]").forEach(btn => {
+            btn.onclick = () => {
+              const [id, idxStr] = btn.dataset.cardDelChica.split(":");
+              const idx = Number(idxStr);
+              updateClientById(id, c => ({
+                ...c,
+                chicasLindas: (c.chicasLindas || []).filter((_, i) => i !== idx)
+              }));
+              render();
+              showToast("Chica Linda eliminada");
+            };
+          });
+          document.querySelectorAll("[data-card-chica]").forEach(el => {
+            const [id, idxStr, key] = el.dataset.cardChica.split(":");
+            const idx = Number(idxStr);
+            el.onchange = e => {
+              const val = (key === "costo" || key === "apartado") ? (parseFloat(e.target.value) || 0) : e.target.value;
+              updateClientById(id, c => ({
+                ...c,
+                chicasLindas: (c.chicasLindas || []).map((ch, i) => i === idx ? { ...ch, [key]: val } : ch)
+              }));
+              render();
+            };
+          });
+          document.querySelectorAll("[data-card-add-chica-pago]").forEach(btn => {
+            btn.onclick = () => {
+              const [id, chStr] = btn.dataset.cardAddChicaPago.split(":");
+              const chIdx = Number(chStr);
+              updateClientById(id, c => ({
+                ...c,
+                chicasLindas: (c.chicasLindas || []).map((ch, i) => i === chIdx
+                  ? { ...ch, pagosParciales: [...(ch.pagosParciales || []), { monto: 0, fecha: todayISO(), formaPago: "Efectivo" }] }
+                  : ch)
+              }));
+              render();
+            };
+          });
+          document.querySelectorAll("[data-card-del-chica-pago]").forEach(btn => {
+            btn.onclick = () => {
+              const [id, chStr, pStr] = btn.dataset.cardDelChicaPago.split(":");
+              const chIdx = Number(chStr), pIdx = Number(pStr);
+              updateClientById(id, c => ({
+                ...c,
+                chicasLindas: (c.chicasLindas || []).map((ch, i) => i === chIdx
+                  ? { ...ch, pagosParciales: (ch.pagosParciales || []).filter((_, j) => j !== pIdx) }
+                  : ch)
+              }));
+              render();
+            };
+          });
+          document.querySelectorAll("[data-card-chica-pago]").forEach(el => {
+            const [id, chStr, pStr, key] = el.dataset.cardChicaPago.split(":");
+            const chIdx = Number(chStr), pIdx = Number(pStr);
+            el.onchange = e => {
+              const val = key === "monto" ? (parseFloat(e.target.value) || 0) : e.target.value;
+              updateClientById(id, c => ({
+                ...c,
+                chicasLindas: (c.chicasLindas || []).map((ch, i) => i === chIdx
+                  ? { ...ch, pagosParciales: (ch.pagosParciales || []).map((cp, j) => j === pIdx ? { ...cp, [key]: val } : cp) }
+                  : ch)
+              }));
+              render();
+            };
+          });
+          document.querySelectorAll("[data-tbl-field]").forEach(el => {
+            const [id, key] = el.dataset.tblField.split(":");
+            el.onchange = e => {
+              updateClientById(id, c => ({ ...c, [key]: e.target.value }));
+              render();
+            };
+          });
+          document.querySelectorAll("[data-tbl-num]").forEach(el => {
+            const [id, key] = el.dataset.tblNum.split(":");
+            el.onchange = e => {
+              updateClientById(id, c => ({ ...c, [key]: parseFloat(e.target.value) || 0 }));
+              render();
+            };
+          });
+        }
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
