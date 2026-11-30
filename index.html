@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BACH Studio - Gestión de Contratos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Montserrat:wght@300;400;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Plus Jakarta Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+              brand: ['Montserrat', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+              mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FFF5F7;
+      color: #1F2937;
+      font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    }
+    .font-brand { font-family: 'Montserrat', ui-sans-serif, system-ui, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+    .editable-cell { transition: background-color 0.15s ease-in-out, outline-color 0.15s ease-in-out; }
+    .editable-cell:hover { background-color: #FFF0F3; }
+    .editable-cell:focus { background-color: #FFFFFF; outline: 2px solid #F43F5E; outline-offset: -1px; }
+    ::-webkit-scrollbar { height: 8px; width: 8px; }
+    ::-webkit-scrollbar-track { background: #FDF2F5; }
+    ::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9CA3AF; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-rose-200 selection:text-rose-900">
+
+  <!-- Banner Superior gris claro centrado -->
+  <header class="w-full bg-[#E5E7EB] border-b border-gray-300 shadow-sm sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex items-center justify-center relative min-h-[78px] max-h-[88px] overflow-hidden">
+      <div class="flex flex-col items-center justify-center text-center">
+        <div class="flex flex-col items-center justify-center select-none leading-none">
+          <span class="font-brand font-black text-2xl sm:text-4xl tracking-[0.22em] text-black uppercase whitespace-nowrap">BACH</span>
+          <span class="font-brand font-light text-xs sm:text-base tracking-[0.38em] text-black mt-0.5 pl-1 whitespace-nowrap">Studio</span>
+        </div>
+        <p class="text-[10px] sm:text-[11px] uppercase tracking-widest text-gray-600 mt-1 font-medium whitespace-nowrap">
+          Gestión de Contratos
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
+
+    <!-- Toast -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+      <div class="bg-gray-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
+        <svg class="w-5 h-5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <span id="toastMessage">Operación realizada</span>
+      </div>
+    </div>
+
+    <!-- Modal Confirmación -->
+    <div id="confirmModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-rose-100">
+        <div class="flex items-center gap-3 text-rose-600 mb-3">
+          <div class="p-2 bg-rose-50 rounded-full">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <h3 id="modalTitle" class="text-lg font-bold text-gray-900">Confirmar acción</h3>
+        </div>
+        <p id="modalDescription" class="text-sm text-gray-600 mb-6"></p>
+        <div class="flex justify-end gap-3">
+          <button id="modalCancelBtn" type="button" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition cursor-pointer">Cancelar</button>
+          <button id="modalConfirmBtn" type="button" class="px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm transition cursor-pointer">Sí, continuar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Guardar Lista -->
+    <div id="guardarListaModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-rose-200 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-gray-900">Guardar Lista de Novias</h3>
+          <button type="button" id="cerrarGuardarListaBtn" class="text-gray-400 hover:text-gray-700 cursor-pointer text-lg font-bold">✕</button>
+        </div>
+        <p class="text-xs text-gray-600">Guarda una copia completa de las novias actuales (incluyendo fotos, pagos parciales y Chicas Lindas) para consultarla cuando lo necesites.</p>
+        <div>
+          <label for="inputNombreListaNovias" class="block text-xs font-semibold text-gray-700 mb-1">Nombre de la Lista *</label>
+          <input type="text" id="inputNombreListaNovias" placeholder="Ej. Novias Expo me Caso 2026" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-rose-500 outline-none" />
+        </div>
+        <div class="bg-rose-50/70 border border-rose-200/80 rounded-xl px-3 py-2 text-xs text-gray-700 flex items-center justify-between">
+          <span>Novias en la lista actual:</span>
+          <strong id="conteoNoviasActualGuardar" class="text-rose-800">0 novias</strong>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelarGuardarListaBtn" class="px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition cursor-pointer">Cancelar</button>
+          <button type="button" id="confirmarGuardarListaBtn" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-gray-900 hover:bg-black rounded-xl transition cursor-pointer">Guardar Lista</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Consultar Listas -->
+    <div id="consultarListasModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-rose-200 overflow-hidden">
+        <div class="px-6 py-4 bg-rose-50/60 border-b border-rose-100 flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-gray-900">Consultar Lista de Novias Guardadas</h3>
+            <p class="text-xs text-gray-500">Revisa el detalle de cada novia guardada, cárgala en la lista principal o exporta a Excel.</p>
+          </div>
+          <button type="button" id="cerrarConsultarListasBtn" class="text-gray-400 hover:text-gray-700 cursor-pointer text-lg font-bold">✕</button>
+        </div>
+        <div class="px-6 py-3 border-b border-gray-100 bg-white flex flex-wrap items-center justify-between gap-2">
+          <input type="text" id="buscarEnListasGuardadas" placeholder="Buscar por nombre de lista o nombre de novia..." class="text-xs sm:text-sm bg-rose-50/60 border border-rose-200 text-gray-800 rounded-xl px-3 py-1.5 w-72 focus:outline-none focus:ring-2 focus:ring-rose-400" />
+          <span id="resumenListasGuardadasModal" class="text-xs font-semibold text-gray-600">0 listas guardadas</span>
+        </div>
+        <div id="contenedorListasGuardadas" class="p-6 overflow-y-auto space-y-4 flex-1 bg-[#FFF5F7]/50"></div>
+        <div class="px-6 py-3 bg-gray-50 border-t border-gray-200 flex justify-end">
+          <button type="button" id="cerrarConsultarListasFooterBtn" class="px-4 py-2 text-xs sm:text-sm font-semibold text-gray-700 bg-white border border-gray-300 hover:bg-gray-100 rounded-xl transition cursor-pointer">Cerrar Consulta</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Acceso de administrador (discreto): debajo del banner gris, alineado a la derecha, antes del ID del perfil activo -->
+    <div class="flex justify-end">
+      <button type="button" id="btnAdminAccess" title="Acceso administrador"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-gray-500 bg-white/70 hover:bg-white hover:text-gray-800 border border-gray-200 rounded-lg shadow-xs transition cursor-pointer">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span id="adminAccessLabel">Admin</span>
+      </button>
+    </div>
+
+    <!-- Modal Acceso Administrador -->
+    <div id="adminLoginModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-rose-200 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2 text-gray-800">
+            <span class="p-1.5 bg-gray-100 rounded-lg">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <h3 class="text-base font-bold text-gray-900">Acceso administrador</h3>
+          </div>
+          <button type="button" id="cerrarAdminLoginBtn" class="text-gray-400 hover:text-gray-700 cursor-pointer text-lg font-bold">✕</button>
+        </div>
+        <p class="text-xs text-gray-600">Ingresa la clave de administrador para habilitar las herramientas ocultas.</p>
+        <div>
+          <label for="inputAdminPassword" class="block text-xs font-semibold text-gray-700 mb-1">Clave de administrador</label>
+          <input type="password" id="inputAdminPassword" autocomplete="current-password" placeholder="••••••••"
+            class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-rose-500 focus:ring-2 focus:ring-rose-200 outline-none" />
+          <p id="adminPasswordError" class="hidden text-xs text-red-600 mt-1.5">Clave incorrecta. Intenta de nuevo.</p>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="cancelarAdminLoginBtn" class="px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition cursor-pointer">Cancelar</button>
+          <button type="button" id="confirmarAdminLoginBtn" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-gray-900 hover:bg-black rounded-xl transition cursor-pointer">Entrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERFIL ACTIVO DE LA NOVIA (Fuera del banner gris, parte superior) -->
+    <section aria-label="Perfil de la novia en edición" class="bg-white rounded-2xl px-4 py-4 sm:px-6 sm:py-5 border border-rose-200/80 shadow-xs">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div class="flex flex-col items-center sm:flex-row sm:items-center gap-4 sm:gap-5">
+          <div class="flex flex-col items-center text-center">
+            <div class="relative">
+              <button type="button" id="btnSubirFotoNovia" title="Subir o cambiar foto de la novia"
+                class="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-rose-50 border-4 border-white ring-2 ring-rose-200 hover:ring-rose-400 shadow-sm flex items-center justify-center transition cursor-pointer">
+                <span id="previewFotoPerfil"></span>
+              </button>
+              <button type="button" id="btnCamaraBadge" aria-label="Subir foto"
+                class="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-gray-900 hover:bg-black text-white border-2 border-white shadow-sm flex items-center justify-center transition cursor-pointer">
+                <svg class="w-4 h-4 text-rose-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </button>
+            </div>
+
+            <!-- Nombre de la novia como ID debajo de la foto -->
+            <div class="mt-2.5 max-w-[240px]">
+              <p id="perfilModoLabel" class="text-[11px] uppercase tracking-wider font-semibold text-gray-500">ID de Perfil Activo</p>
+              <h1 id="perfilNombreId" class="text-base sm:text-lg font-bold text-gray-900 truncate">Nueva Novia</h1>
+              <p id="perfilSubId" class="text-xs text-gray-500 mt-0.5 truncate">Escribe su nombre abajo para asignar ID</p>
+            </div>
+
+            <input type="file" id="inputFotoPerfilNovia" accept="image/*" class="hidden" />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:pl-2">
+            <button type="button" id="btnAccionSubirFoto" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition cursor-pointer">
+              <span id="textoBtnSubirFoto">Subir Foto</span>
+            </button>
+            <button type="button" id="btnQuitarFotoNovia" class="hidden inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-gray-600 hover:text-red-600 bg-gray-100 hover:bg-red-50 rounded-xl transition cursor-pointer">
+              Quitar
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4 border-t md:border-t-0 pt-3 md:pt-0 border-rose-100">
+          <div class="grid grid-cols-3 gap-4 sm:gap-6 text-center sm:text-right">
+            <div>
+              <span class="block text-[11px] font-medium text-gray-500">Paquete</span>
+              <span id="perfilPaqueteResumen" class="text-xs sm:text-sm font-bold text-gray-900">Elite</span>
+            </div>
+            <div>
+              <span class="block text-[11px] font-medium text-gray-500">Total Paquete</span>
+              <span id="perfilTotalResumen" class="text-xs sm:text-sm font-bold text-gray-900 font-mono tabular-nums">$0.00</span>
+            </div>
+            <div>
+              <span id="perfilSaldoTitulo" class="block text-[11px] font-medium text-gray-500">Por Liquidar</span>
+              <span id="perfilSaldoResumen" class="text-xs sm:text-sm font-bold text-rose-700 font-mono tabular-nums">$0.00</span>
+            </div>
+          </div>
+
+          <button type="button" id="btnNuevoPerfil" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-gray-800 bg-[#E5E7EB] hover:bg-gray-300 rounded-xl transition cursor-pointer whitespace-nowrap">
+            Nuevo Perfil
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Resumen Administrativo -->
+    <section id="adminSummaryStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></section>
+
+    <!-- Apartado 1: Búsqueda, Filtros, Orden y Guardar Lista de Novias -->
+    <section class="bg-white/95 rounded-2xl p-4 shadow-xs border border-rose-100">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <input type="text" id="filterBusqueda" placeholder="Buscar novia, contrato, maquillista..."
+          class="flex-1 min-w-[210px] sm:max-w-xs text-sm bg-rose-50/60 border border-rose-200 text-gray-800 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-400" />
+        <select id="filterPaquete" class="text-sm bg-rose-50/60 border border-rose-200 text-gray-800 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-400">
+          <option value="ALL">Todos los paquetes</option>
+          <option value="Elite">Elite</option>
+          <option value="Fashion">Fashion</option>
+          <option value="Bach">Bach</option>
+          <option value="Paquete especial">Paquete especial</option>
+        </select>
+        <select id="filterExpo" class="text-sm bg-rose-50/60 border border-rose-200 text-gray-800 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-400">
+          <option value="ALL">Todas las Expos</option>
+          <option value="Expo me Caso">Expo me Caso</option>
+          <option value="Expo TuBoda">Expo TuBoda</option>
+          <option value="Otro">Otro</option>
+        </select>
+        <select id="filterSaldo" class="text-sm bg-rose-50/60 border border-rose-200 text-gray-800 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-400">
+          <option value="ALL">Todos los saldos</option>
+          <option value="PENDIENTE">Por liquidar</option>
+          <option value="LIQUIDADO">Saldos liquidados</option>
+        </select>
+        <select id="filterOrden" class="text-sm bg-gray-50 border border-gray-200 text-gray-800 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-400">
+          <option value="recientes">Orden: Más recientes</option>
+          <option value="fechaEvento">Orden: Fecha del evento</option>
+          <option value="saldoPendiente">Orden: Mayor saldo pendiente</option>
+          <option value="nombreAZ">Orden: Nombre A–Z</option>
+        </select>
+        <button id="btnClearFilters" type="button" class="text-xs font-medium text-rose-700 hover:text-rose-900 underline px-2 py-1.5 cursor-pointer">Ver todo</button>
+        <button id="btnGuardarListaNovias" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-gray-900 hover:bg-black rounded-xl shadow-xs transition cursor-pointer">
+          <span>Guardar Lista de Novias</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Apartado 2: Herramientas administrativas ocultables (solo administrador) -->
+    <section id="adminToolsSection" class="hidden bg-white/95 rounded-2xl p-4 shadow-xs border border-rose-100">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs sm:text-sm font-semibold text-gray-700">Herramientas, Listas y Respaldos</span>
+        <button id="btnToggleHerramientas" type="button" class="text-xs font-semibold text-gray-600 hover:text-gray-900 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl transition cursor-pointer">
+          Mostrar oculto
+        </button>
+      </div>
+
+      <div id="herramientasOcultasPanel" class="hidden flex flex-wrap items-center gap-2 pt-3 mt-3 border-t border-rose-100/80">
+        <button id="btnConsultarListaNovias" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-rose-800 bg-rose-100 hover:bg-rose-200/90 border border-rose-200 rounded-xl transition cursor-pointer">
+          <span>Consultar Lista (<span id="badgeCountListas">0</span>)</span>
+        </button>
+        <button id="btnDescargarCopiaHtml" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-xs transition cursor-pointer">
+          <span>Guardar Copia HTML con Datos</span>
+        </button>
+        <button id="btnExportCSV" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition cursor-pointer">
+          <span>Exportar Excel (CSV)</span>
+        </button>
+        <button id="btnExportJSON" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition cursor-pointer">
+          <span>Respaldo JSON</span>
+        </button>
+        <button id="btnImportJSON" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition cursor-pointer">
+          <span>Restaurar JSON</span>
+        </button>
+        <input type="file" id="inputImportJSON" accept=".json,application/json" class="hidden" />
+        <button id="btnLoadDemo" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-rose-700 bg-rose-100/80 hover:bg-rose-200/80 rounded-xl transition cursor-pointer">
+          <span>Cargar Ejemplo</span>
+        </button>
+        <button id="btnClearAll" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-xl transition cursor-pointer">
+          <span>Limpiar Todo</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Formulario Registro / Edición de Novia -->
+    <section class="bg-white rounded-2xl p-5 shadow-xs border border-rose-200/80">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 id="tituloFormulario" class="text-base font-bold text-gray-900">Registro de Nueva Novia</h2>
+        <button type="button" id="btnToggleForm" class="text-xs font-semibold text-gray-600 hover:text-gray-900 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl transition cursor-pointer">
+          Minimizar formulario
+        </button>
+      </div>
+
+      <form id="clienteForm" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label for="inputNombreCliente" class="block text-xs font-semibold text-gray-700 mb-1">Nombre de la Novia *</label>
+            <input type="text" id="inputNombreCliente" required placeholder="Ej. Daniela Morales"
+              class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-rose-500 focus:ring-2 focus:ring-rose-200 outline-none" />
+          </div>
+          <div>
+            <label for="inputExpoContrato" class="block text-xs font-semibold text-gray-700 mb-1">Expo donde contrató *</label>
+            <select id="inputExpoContrato" required class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm bg-white focus:border-rose-500 outline-none">
+              <option value="Expo me Caso">Expo me Caso</option>
+              <option value="Expo TuBoda">Expo TuBoda</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div>
+            <label for="inputNumeroContrato" class="block text-xs font-semibold text-gray-700 mb-1">Número de contrato *</label>
+            <input type="text" id="inputNumeroContrato" required placeholder="Ej. SB-2026-089"
+              class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm font-mono focus:border-rose-500 outline-none" />
+          </div>
+          <div>
+            <label for="inputTelefono" class="block text-xs font-semibold text-gray-700 mb-1">Teléfono *</label>
+            <input type="tel" id="inputTelefono" required placeholder="Ej. 55 1234 5678"
+              class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-rose-500 outline-none" />
+          </div>
+          <div>
+            <label for="inputPaqueteContratado" class="block text-xs font-semibold text-gray-700 mb-1">Paquete Contratado *</label>
+            <select id="inputPaqueteContratado" required class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm bg-white focus:border-rose-500 outline-none">
+              <option value="Elite">Elite</option>
+              <option value="Fashion">Fashion</option>
+              <option value="Bach">Bach</option>
+              <option value="Paquete especial">Paquete especial</option>
+            </select>
+          </div>
+          <div>
+            <label for="inputTotalPaquete" class="block text-xs font-semibold text-gray-700 mb-1">Precio Total del Paquete ($) *</label>
+            <div class="relative">
+              <span class="absolute left-3 top-2 text-gray-400 text-sm">$</span>
+              <input type="number" id="inputTotalPaquete" required min="0" step="0.01" placeholder="0.00"
+                class="w-full rounded-xl border border-gray-300 pl-7 pr-3 py-2 text-sm font-semibold font-mono tabular-nums focus:border-rose-500 outline-none" />
+            </div>
+          </div>
+          <div>
+            <label for="inputApartado" class="block text-xs font-semibold text-gray-700 mb-1">Apartado ($)</label>
+            <div class="relative">
+              <span class="absolute left-3 top-2 text-gray-400 text-sm">$</span>
+              <input type="number" id="inputApartado" min="0" step="0.01" placeholder="0.00"
+                class="w-full rounded-xl border border-gray-300 pl-7 pr-3 py-2 text-sm font-semibold text-emerald-800 font-mono tabular-nums focus:border-rose-500 outline-none" />
+            </div>
+          </div>
+          <div>
+            <label for="inputFechaEvento" class="block text-xs font-semibold text-gray-700 mb-1">Fecha del Evento *</label>
+            <input type="date" id="inputFechaEvento" required
+              class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-rose-500 outline-none" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <label for="inputDomicilioEvento" class="block text-xs font-semibold text-gray-700">Domicilio del Evento *</label>
+              <a id="linkMapsFormulario" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer"
+                class="text-xs font-semibold text-rose-700 hover:text-rose-900 underline">
+                Consultar en Google Maps / Cómo llegar
+              </a>
+            </div>
+            <input type="text" id="inputDomicilioEvento" required placeholder="Calle, número, colonia, alcaldía/municipio"
+              class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-rose-500 outline-none" />
+          </div>
+        </div>
+
+        <!-- Bloque Novia: Pagos Parciales -->
+        <div class="rounded-xl bg-rose-50/50 border border-rose-200/80 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-rose-900">Novia</div>
+              <span class="text-xs font-bold uppercase tracking-wider text-rose-800">Pagos Parciales, Fechas de Pago y Forma de Pago</span>
+            </div>
+            <button type="button" id="btnAgregarPagoForm" class="px-3 py-1.5 text-xs font-semibold bg-white hover:bg-rose-100 text-rose-700 border border-rose-300 rounded-lg transition cursor-pointer">
+              + Habilitar otro pago parcial
+            </button>
+          </div>
+          <div id="contenedorPagosForm" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          <div class="pt-2 border-t border-rose-200/70 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div><span class="text-gray-600 font-medium">Total abonado Novia:</span> <strong id="formSumaPagos" class="text-emerald-700 text-sm ml-1 font-mono tabular-nums">$0.00</strong></div>
+            <div><span class="text-gray-600 font-medium">Restante por pagar:</span> <strong id="formRestante" class="text-gray-900 text-sm ml-1 font-mono tabular-nums">$0.00</strong></div>
+            <div><span class="text-gray-600 font-medium">Saldo Liquidado Novia:</span> <strong id="formSaldoLiquidado" class="text-rose-700 text-sm ml-1">Por liquidar: $0.00</strong></div>
+          </div>
+        </div>
+
+        <!-- Bloque Independiente Chicas Lindas -->
+        <div class="rounded-2xl bg-[#E5E7EB] border border-gray-300 p-4 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-300 pb-3">
+            <div>
+              <h3 class="text-sm font-bold text-gray-900">Chicas Lindas</h3>
+              <p class="text-xs text-gray-600 mt-0.5">Gestión independiente del contrato de la novia: costo de paquete, apartado, fecha de pago y pagos parciales.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2 bg-white/85 border border-gray-300 rounded-xl px-3 py-1.5">
+                <label for="inputCantidadChicasLindas" class="text-xs font-semibold text-gray-700 whitespace-nowrap">Cantidad:</label>
+                <input type="number" id="inputCantidadChicasLindas" min="0" max="50" value="1"
+                  class="w-16 rounded-lg border border-gray-300 bg-white px-2 py-1 text-xs font-bold text-gray-900 text-center font-mono" />
+              </div>
+              <button type="button" id="btnAgregarChicaLindaForm" class="px-3.5 py-2 text-xs font-semibold bg-gray-900 hover:bg-black text-white rounded-xl shadow-xs transition cursor-pointer">
+                + Habilitar más chicas lindas
+              </button>
+            </div>
+          </div>
+          <div id="contenedorChicasLindasForm" class="space-y-3"></div>
+          <div class="pt-2 border-t border-gray-300 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div><span class="text-gray-700 font-medium">Total paquetes Chicas Lindas:</span> <strong id="chicasFormTotalPaquetes" class="text-gray-900 text-sm ml-1 font-mono tabular-nums">$0.00</strong></div>
+            <div><span class="text-gray-700 font-medium">Total abonado:</span> <strong id="chicasFormTotalAbonado" class="text-emerald-800 text-sm ml-1 font-mono tabular-nums">$0.00</strong></div>
+            <div><span class="text-gray-700 font-medium">Estado Saldo:</span> <strong id="chicasFormSaldoEstado" class="text-rose-700 text-sm ml-1">Por liquidar: $0.00</strong></div>
+          </div>
+        </div>
+
+        <!-- Citas, Equipo y Comentarios -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label for="inputCitaPruebaMyP" class="block text-xs font-semibold text-gray-700 mb-1">Cita Prueba Maquillaje y Peinado</label>
+            <input type="date" id="inputCitaPruebaMyP" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-rose-500 outline-none" />
+          </div>
+          <div>
+            <label for="inputCitaFacial" class="block text-xs font-semibold text-gray-700 mb-1">Cita Facial</label>
+            <input type="date" id="inputCitaFacial" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-rose-500 outline-none" />
+          </div>
+          <div>
+            <label for="inputMaquillista" class="block text-xs font-semibold text-gray-700 mb-1">Maquillista del Evento</label>
+            <input type="text" id="inputMaquillista" placeholder="Nombre del maquillista" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-rose-500 outline-none" />
+          </div>
+          <div>
+            <label for="inputEstilista" class="block text-xs font-semibold text-gray-700 mb-1">Estilista (Peinado)</label>
+            <input type="text" id="inputEstilista" placeholder="Nombre del estilista" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-rose-500 outline-none" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-2">
+            <label for="inputComentarios" class="block text-xs font-semibold text-gray-700 mb-1">Comentarios</label>
+            <input type="text" id="inputComentarios" placeholder="Notas adicionales, preferencias, horarios..." class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-rose-500 outline-none" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-2 flex items-end gap-2">
+            <button type="button" id="btnCancelarEdicionForm" class="hidden bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-sm py-2.5 px-4 rounded-xl transition cursor-pointer">Cancelar</button>
+            <button type="submit" id="btnSubmitForm" class="w-full bg-gray-900 hover:bg-black text-white font-semibold text-sm py-2.5 px-6 rounded-xl shadow-sm transition cursor-pointer">
+              Agregar Novia a la Lista
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Lista de Contratos: Tarjetas (Móvil / Lectura Fácil) + Tabla Completa Editable -->
+    <section class="bg-white rounded-2xl shadow-xs border border-rose-100 overflow-hidden">
+      <div class="px-4 sm:px-5 py-4 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-rose-50/40">
+        <div>
+          <h2 class="text-base font-bold text-gray-900">Lista de Contratos (<span id="conteoContratosLista">0</span>)</h2>
+          <p class="text-xs text-gray-500 mt-0.5">Elige vista en tarjetas para lectura rápida en smartphones o tabla completa editable.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center p-1 bg-rose-100/70 border border-rose-200 rounded-xl">
+            <button type="button" id="btnVistaTarjetas" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer bg-white text-gray-900 shadow-xs">Tarjetas</button>
+            <button type="button" id="btnVistaTabla" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer text-gray-600 hover:text-gray-900">Tabla Completa</button>
+          </div>
+          <button type="button" id="btnGuardarListaDesdeTabla" class="text-xs font-semibold text-rose-700 hover:text-rose-900 bg-white hover:bg-rose-100/70 px-3 py-2 rounded-xl border border-rose-200 transition cursor-pointer">
+            Guardar esta lista
+          </button>
+        </div>
+      </div>
+
+      <div id="vistaTarjetasContenedor" class="p-4 sm:p-5 grid grid-cols-1 xl:grid-cols-2 gap-4 bg-[#FFF5F7]/35"></div>
+
+      <div id="vistaTablaContenedor" class="overflow-x-auto hidden">
+        <table class="w-full text-left border-collapse min-w-[2920px]">
+          <thead>
+            <tr class="bg-gray-100/80 text-gray-600 text-[11px] uppercase tracking-wider font-bold border-b border-gray-200">
+              <th class="py-3 px-2.5 text-center w-10">#</th>
+              <th class="py-3 px-2.5">Novia y Perfil</th>
+              <th class="py-3 px-2.5">Expo Contrató</th>
+              <th class="py-3 px-2.5">No. Contrato</th>
+              <th class="py-3 px-2.5">Teléfono</th>
+              <th class="py-3 px-2.5">Paquete</th>
+              <th class="py-3 px-2.5">Precio Paquete</th>
+              <th class="py-3 px-2.5">Apartado ($)</th>
+              <th class="py-3 px-2.5">Pagos Parciales Novia, Fechas y Forma de Pago</th>
+              <th class="py-3 px-2.5">Total Pagado Novia</th>
+              <th class="py-3 px-2.5">Saldo Liquidado Novia</th>
+              <th class="py-3 px-2.5">Chicas Lindas (Independiente)</th>
+              <th class="py-3 px-2.5">Saldo Chicas Lindas</th>
+              <th class="py-3 px-2.5">Fecha Evento</th>
+              <th class="py-3 px-2.5">Domicilio y Google Maps</th>
+              <th class="py-3 px-2.5">Prueba MyP</th>
+              <th class="py-3 px-2.5">Cita Facial</th>
+              <th class="py-3 px-2.5">Maquillista</th>
+              <th class="py-3 px-2.5">Estilista</th>
+              <th class="py-3 px-2.5">Comentarios</th>
+              <th class="py-3 px-2.5 text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoTablaClientas" class="divide-y divide-gray-100 text-sm"></tbody>
+        </table>
+      </div>
+
+      <div id="emptyState" class="hidden py-12 px-4 text-center">
+        <h3 class="text-sm font-bold text-gray-900">No hay contratos para mostrar</h3>
+        <p class="text-xs text-gray-500 mt-1">Usa el formulario superior para agregar una novia o ajusta los filtros.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl w-full mx-auto px-4 py-6 text-center text-xs text-gray-400">
+    BACH Studio &copy; 2026 &mdash; Gestión de Contratos
+  </footer>
+
+  <script id="bachInitialSeedJson" type="application/json">{"clientas":[{"id":"cli-1","nombre":"Daniela Morales","fotoPerfil":"","expoContrato":"Expo me Caso","numeroContrato":"SB-2026-089","telefono":"55 4120 8890","paquete":"Elite","totalPaquete":32000,"apartado":7000,"fechaEvento":"2026-12-12","domicilioEvento":"Av. Insurgentes Sur 1450, Del Valle, CDMX","citaPruebaMyP":"2026-11-28","citaFacial":"2026-12-03","maquillista":"Valeria Cruz","estilista":"Ricardo Solís","comentarios":"Piel sensible, maquillaje luminoso y recogido clásico.","pagosParciales":[{"monto":10000,"fecha":"2026-11-10","formaPago":"Transferencia"},{"monto":15000,"fecha":"2026-11-22","formaPago":"Tarjeta de Crédito"}],"chicasLindas":[{"nombre":"Chica Linda #1 (Dama)","costo":2500,"apartado":1000,"fechaPago":"2026-11-15","pagosParciales":[{"monto":1500,"fecha":"2026-11-24","formaPago":"Efectivo"}]},{"nombre":"Chica Linda #2 (Mamá Novia)","costo":2500,"apartado":500,"fechaPago":"2026-11-15","pagosParciales":[{"monto":1000,"fecha":"2026-11-24","formaPago":"Transferencia"}]}]},{"id":"cli-2","nombre":"Natalia Herrera","fotoPerfil":"","expoContrato":"Expo TuBoda","numeroContrato":"SB-2026-094","telefono":"55 7890 3312","paquete":"Fashion","totalPaquete":22000,"apartado":5000,"fechaEvento":"2027-01-16","domicilioEvento":"Hacienda de la Escalera 88, Naucalpan, Edo. Méx.","citaPruebaMyP":"2026-12-20","citaFacial":"2027-01-06","maquillista":"Sofía Ramírez","estilista":"Camila Peña","comentarios":"Incluye retoque de noche para 2 damas.","pagosParciales":[{"monto":6000,"fecha":"2026-11-18","formaPago":"Efectivo"}],"chicasLindas":[{"nombre":"Chica Linda #1","costo":2000,"apartado":500,"fechaPago":"2026-11-18","pagosParciales":[{"monto":0,"fecha":"","formaPago":"Efectivo"}]}]}],"listasGuardadas":[]}</script>
+  <script>
+    const STORAGE_KEY = 'bach_studio_contratos_novia_chicas_v1';
+    const LISTAS_GUARDADAS_KEY = 'bach_studio_listas_novias_guardadas_v1';
+    const _seedParsed = (() => {
+      try {
+        return JSON.parse(document.getElementById('bachInitialSeedJson')?.textContent || '{}');
+      } catch {
+        return {};
+      }
+    })();
+    const INITIAL_DATA_CLIENTAS = Array.isArray(_seedParsed.clientas) ? _seedParsed.clientas : [];
+    const INITIAL_DATA_LISTAS = Array.isArray(_seedParsed.listasGuardadas) ? _seedParsed.listasGuardadas : [];
+
+    let clientas = [];
+    let listasGuardadas = [];
+    let editingId = null;
+    let activeFotoPerfil = '';
+    let slotsPagoForm = 2;
+    let formChicasLindas = [{ nombre: 'Chica Linda #1', costo: 0, apartado: 0, fechaPago: '', pagosParciales: [{ monto: 0, fecha: '', formaPago: 'Efectivo' }] }];
+    let vistaActual = window.innerWidth < 768 ? 'tarjetas' : 'tarjetas';
+    let expandedCards = {};
+    let confirmCallback = null;
+
+    // --- Acceso de administrador (candado local del navegador) ---
+    // Cambia aquí la clave del administrador. Se guarda en este archivo, así que es un
+    // bloqueo local (no seguridad de servidor): protege las herramientas ocultas.
+    const ADMIN_PASSWORD = 'BACH2026';
+    const ADMIN_SESSION_KEY = 'bach_studio_admin_v1';
+    let isAdmin = false;
+
+    const hoyISO = () => new Date().toISOString().split('T')[0];
+
+    function escapeHtml(text) {
+      return String(text ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function formatearMoneda(valor) {
+      return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 2 }).format(parseFloat(valor) || 0);
+    }
+
+    function obtenerIniciales(nombre) {
+      const limpio = (nombre || '').trim();
+      if (!limpio) return 'BS';
+      const partes = limpio.split(/\s+/).filter(Boolean);
+      return partes.length === 1 ? partes[0].slice(0, 2).toUpperCase() : (partes[0][0] + partes[1][0]).toUpperCase();
+    }
+
+    function construirUrlGoogleMaps(dir) {
+      const limp = (dir || '').trim();
+      return limp ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(limp) : 'https://www.google.com/maps';
+    }
+
+    function mostrarToast(msg) {
+      const t = document.getElementById('toastNotification');
+      document.getElementById('toastMessage').textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 3000);
+    }
+
+    function aplicarEstadoAdmin() {
+      const tools = document.getElementById('adminToolsSection');
+      const label = document.getElementById('adminAccessLabel');
+      const btn = document.getElementById('btnAdminAccess');
+      if (!tools || !label || !btn) return;
+      if (isAdmin) {
+        tools.classList.remove('hidden');
+        label.textContent = 'Admin activo';
+        btn.classList.remove('text-gray-500', 'bg-white/70', 'border-gray-200');
+        btn.classList.add('text-emerald-700', 'bg-emerald-50', 'border-emerald-200');
+        btn.title = 'Sesión de administrador activa (clic para salir)';
+      } else {
+        tools.classList.add('hidden');
+        const panel = document.getElementById('herramientasOcultasPanel');
+        const toggle = document.getElementById('btnToggleHerramientas');
+        if (panel) panel.classList.add('hidden');
+        if (toggle) toggle.textContent = 'Mostrar oculto';
+        label.textContent = 'Admin';
+        btn.classList.remove('text-emerald-700', 'bg-emerald-50', 'border-emerald-200');
+        btn.classList.add('text-gray-500', 'bg-white/70', 'border-gray-200');
+        btn.title = 'Acceso administrador';
+      }
+    }
+
+    function abrirAdminLogin() {
+      const m = document.getElementById('adminLoginModal');
+      document.getElementById('inputAdminPassword').value = '';
+      document.getElementById('adminPasswordError').classList.add('hidden');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      setTimeout(() => { try { document.getElementById('inputAdminPassword').focus(); } catch (e) {} }, 50);
+    }
+
+    function cerrarAdminLogin() {
+      const m = document.getElementById('adminLoginModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function intentarLoginAdmin() {
+      const input = document.getElementById('inputAdminPassword');
+      if ((input.value || '') === ADMIN_PASSWORD) {
+        isAdmin = true;
+        try { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); } catch (e) {}
+        cerrarAdminLogin();
+        aplicarEstadoAdmin();
+        mostrarToast('Acceso de administrador activo');
+      } else {
+        document.getElementById('adminPasswordError').classList.remove('hidden');
+        try { input.select(); } catch (e) {}
+      }
+    }
+
+    function salirAdmin() {
+      isAdmin = false;
+      try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (e) {}
+      aplicarEstadoAdmin();
+      mostrarToast('Sesión de administrador cerrada');
+    }
+
+    function abrirModalConfirmacion(titulo, desc, onConfirm) {
+      document.getElementById('modalTitle').textContent = titulo;
+      document.getElementById('modalDescription').textContent = desc;
+      confirmCallback = onConfirm;
+      const m = document.getElementById('confirmModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function cerrarModalConfirmacion() {
+      const m = document.getElementById('confirmModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    function sumarPagosClienta(c) {
+      const ap = parseFloat(c.apartado) || 0;
+      const par = (c.pagosParciales || []).reduce((acc, p) => acc + (parseFloat(p.monto) || 0), 0);
+      return ap + par;
+    }
+
+    function calcularEstadoSaldo(totalPaquete, sumaPagos) {
+      const total = parseFloat(totalPaquete) || 0;
+      const pagado = parseFloat(sumaPagos) || 0;
+      const dif = total - pagado;
+      if (total > 0 && dif <= 0) {
+        return {
+          liquidado: true,
+          restante: 0,
+          etiqueta: dif < 0 ? 'Saldo cubierto en su totalidad (a favor ' + formatearMoneda(Math.abs(dif)) + ')' : 'Saldo cubierto en su totalidad ($0.00)'
+        };
+      }
+      return { liquidado: false, restante: Math.max(0, dif), etiqueta: 'Por liquidar: ' + formatearMoneda(Math.max(0, dif)) };
+    }
+
+    function calcularTotalesChica(ch) {
+      const costo = parseFloat(ch.costo) || 0;
+      const apartado = parseFloat(ch.apartado) || 0;
+      const parciales = (ch.pagosParciales || []).reduce((acc, p) => acc + (parseFloat(p.monto) || 0), 0);
+      const abonado = apartado + parciales;
+      return { costo, apartado, parciales, abonado, estado: calcularEstadoSaldo(costo, abonado) };
+    }
+
+    function calcularTotalesChicasGrupo(lista) {
+      const chicas = lista || [];
+      const totalPaquetes = chicas.reduce((acc, ch) => acc + (parseFloat(ch.costo) || 0), 0);
+      const totalAbonado = chicas.reduce((acc, ch) => acc + calcularTotalesChica(ch).abonado, 0);
+      return { cantidad: chicas.length, totalPaquetes, totalAbonado, estado: calcularEstadoSaldo(totalPaquetes, totalAbonado) };
+    }
+
+    function guardarClientas() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(clientas)); }
+      catch (e) { mostrarToast('Espacio local lleno: exporta un respaldo JSON o reduce tamaño de fotos'); }
+    }
+
+    function persistirListasGuardadas() {
+      try { localStorage.setItem(LISTAS_GUARDADAS_KEY, JSON.stringify(listasGuardadas)); }
+      catch (e) { mostrarToast('No se pudo guardar en memoria local'); }
+      document.getElementById('badgeCountListas').textContent = listasGuardadas.length;
+    }
+
+    function cargarDatosIniciales() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        clientas = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(INITIAL_DATA_CLIENTAS));
+        if (!raw) guardarClientas();
+      } catch (e) { clientas = JSON.parse(JSON.stringify(INITIAL_DATA_CLIENTAS)); }
+
+      try {
+        const rawL = localStorage.getItem(LISTAS_GUARDADAS_KEY);
+        listasGuardadas = rawL ? JSON.parse(rawL) : JSON.parse(JSON.stringify(INITIAL_DATA_LISTAS));
+        if (!rawL && listasGuardadas.length) localStorage.setItem(LISTAS_GUARDADAS_KEY, JSON.stringify(listasGuardadas));
+      } catch (e) { listasGuardadas = []; }
+      document.getElementById('badgeCountListas').textContent = listasGuardadas.length;
+    }
+
+    async function comprimirImagenPerfil(file, maxSize = 360, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Error leyendo imagen'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Imagen no compatible'));
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width, h = img.height;
+            if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+            else if (h >= w && h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) { resolve(String(reader.result || '')); return; }
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function actualizarPerfilSuperior() {
+      const nombre = (document.getElementById('inputNombreCliente').value || '').trim();
+      const contrato = (document.getElementById('inputNumeroContrato').value || '').trim();
+      const paquete = document.getElementById('inputPaqueteContratado').value;
+      const totalPaq = parseFloat(document.getElementById('inputTotalPaquete').value) || 0;
+      const apartado = parseFloat(document.getElementById('inputApartado').value) || 0;
+      const sumaPar = Array.from(document.querySelectorAll('.pago-form-monto')).reduce((a, el) => a + (parseFloat(el.value) || 0), 0);
+      const estado = calcularEstadoSaldo(totalPaq, apartado + sumaPar);
+
+      const preview = document.getElementById('previewFotoPerfil');
+      if (activeFotoPerfil) {
+        preview.innerHTML = '<img src="' + escapeHtml(activeFotoPerfil) + '" alt="Foto novia" class="w-full h-full object-cover" />';
+      } else if (nombre) {
+        preview.innerHTML = '<span class="font-brand font-bold text-2xl text-rose-700 select-none">' + escapeHtml(obtenerIniciales(nombre)) + '</span>';
+      } else {
+        preview.innerHTML = '<svg class="w-10 h-10 text-rose-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+      }
+
+      document.getElementById('perfilModoLabel').textContent = editingId ? 'Editando Perfil' : 'ID de Perfil Activo';
+      document.getElementById('perfilNombreId').textContent = nombre || 'Nueva Novia';
+      document.getElementById('perfilSubId').textContent = contrato ? contrato : (nombre ? 'Expediente listo para guardar' : 'Escribe su nombre abajo para asignar ID');
+      document.getElementById('perfilSubId').className = contrato ? 'text-xs font-mono text-rose-700 font-semibold mt-0.5 truncate' : 'text-xs text-gray-500 mt-0.5 truncate';
+
+      document.getElementById('textoBtnSubirFoto').textContent = activeFotoPerfil ? 'Cambiar Foto' : 'Subir Foto';
+      document.getElementById('btnQuitarFotoNovia').classList.toggle('hidden', !activeFotoPerfil);
+
+      document.getElementById('perfilPaqueteResumen').textContent = paquete;
+      document.getElementById('perfilTotalResumen').textContent = formatearMoneda(totalPaq);
+      document.getElementById('perfilSaldoTitulo').textContent = estado.liquidado ? 'Liquidado' : 'Por Liquidar';
+      const saldoEl = document.getElementById('perfilSaldoResumen');
+      saldoEl.textContent = estado.liquidado ? '$0.00' : formatearMoneda(estado.restante);
+      saldoEl.className = 'text-xs sm:text-sm font-bold font-mono tabular-nums ' + (estado.liquidado ? 'text-emerald-700' : 'text-rose-700');
+
+      document.getElementById('tituloFormulario').textContent = editingId ? 'Editando Expediente: ' + (nombre || 'Novia') : 'Registro de Nueva Novia';
+      document.getElementById('btnSubmitForm').textContent = editingId ? 'Guardar Cambios en Perfil' : 'Agregar Novia a la Lista';
+      document.getElementById('btnCancelarEdicionForm').classList.toggle('hidden', !editingId);
+      document.getElementById('btnNuevoPerfil').textContent = editingId ? 'Cancelar Edición / Nuevo Perfil' : 'Nuevo Perfil';
+    }
+
+    function reiniciarPerfilYFormulario() {
+      editingId = null;
+      activeFotoPerfil = '';
+      document.getElementById('clienteForm').reset();
+      document.getElementById('linkMapsFormulario').href = 'https://www.google.com/maps';
+      slotsPagoForm = 2;
+      renderizarPagosForm(true);
+      formChicasLindas = [{ nombre: 'Chica Linda #1', costo: 0, apartado: 0, fechaPago: '', pagosParciales: [{ monto: 0, fecha: '', formaPago: 'Efectivo' }] }];
+      renderizarChicasLindasForm();
+      actualizarPerfilSuperior();
+    }
+
+    function cargarNoviaEnPerfil(id) {
+      const c = clientas.find(x => x.id === id);
+      if (!c) return;
+      editingId = c.id;
+      activeFotoPerfil = c.fotoPerfil || '';
+      document.getElementById('inputNombreCliente').value = c.nombre || '';
+      document.getElementById('inputExpoContrato').value = c.expoContrato || 'Expo me Caso';
+      document.getElementById('inputNumeroContrato').value = c.numeroContrato || '';
+      document.getElementById('inputTelefono').value = c.telefono || '';
+      document.getElementById('inputPaqueteContratado').value = c.paquete || 'Elite';
+      document.getElementById('inputTotalPaquete').value = c.totalPaquete || '';
+      document.getElementById('inputApartado').value = c.apartado || '';
+      document.getElementById('inputFechaEvento').value = c.fechaEvento || '';
+      document.getElementById('inputDomicilioEvento').value = c.domicilioEvento || '';
+      document.getElementById('linkMapsFormulario').href = construirUrlGoogleMaps(c.domicilioEvento);
+      document.getElementById('inputCitaPruebaMyP').value = c.citaPruebaMyP || '';
+      document.getElementById('inputCitaFacial').value = c.citaFacial || '';
+      document.getElementById('inputMaquillista').value = c.maquillista || '';
+      document.getElementById('inputEstilista').value = c.estilista || '';
+      document.getElementById('inputComentarios').value = c.comentarios || '';
+
+      const pagos = (c.pagosParciales && c.pagosParciales.length) ? c.pagosParciales : [{ monto: 0, fecha: '', formaPago: 'Efectivo' }];
+      slotsPagoForm = pagos.length;
+      renderizarPagosForm(false, pagos);
+
+      formChicasLindas = (c.chicasLindas || []).map(ch => ({
+        nombre: ch.nombre || '',
+        costo: parseFloat(ch.costo) || 0,
+        apartado: parseFloat(ch.apartado) || 0,
+        fechaPago: ch.fechaPago || '',
+        pagosParciales: (ch.pagosParciales && ch.pagosParciales.length) ? ch.pagosParciales.map(p => ({ ...p })) : [{ monto: 0, fecha: '', formaPago: 'Efectivo' }]
+      }));
+      renderizarChicasLindasForm();
+      actualizarPerfilSuperior();
+      document.getElementById('clienteForm').classList.remove('hidden');
+      document.getElementById('btnToggleForm').textContent = 'Minimizar formulario';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      mostrarToast('Perfil de ' + c.nombre + ' cargado');
+    }
+
+    function renderizarPagosForm(limpio = false, datosExplicitos = null) {
+      const cont = document.getElementById('contenedorPagosForm');
+      const prevs = limpio ? [] : (datosExplicitos || Array.from(cont.querySelectorAll('.pago-form-item')).map(el => ({
+        monto: el.querySelector('.pago-form-monto').value,
+        fecha: el.querySelector('.pago-form-fecha').value,
+        formaPago: el.querySelector('.pago-form-forma').value
+      })));
+      cont.innerHTML = '';
+      for (let i = 0; i < slotsPagoForm; i++) {
+        const prev = prevs[i] || { monto: '', fecha: '', formaPago: 'Efectivo' };
+        const div = document.createElement('div');
+        div.className = 'pago-form-item bg-white border border-rose-200 rounded-xl p-3 space-y-2';
+        div.innerHTML = '<div class="flex items-center justify-between"><span class="text-xs font-bold text-gray-700">Pago parcial #' + (i + 1) + '</span>' +
+          (slotsPagoForm > 1 ? '<button type="button" onclick="quitarSlotForm(' + i + ')" class="text-xs text-red-500 hover:underline cursor-pointer">Quitar</button>' : '') +
+          '</div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' +
+          '<div><label class="block text-[11px] text-gray-500 mb-0.5">Monto ($)</label><input type="number" step="0.01" min="0" value="' + escapeHtml(prev.monto || '') + '" placeholder="0.00" class="pago-form-monto w-full rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-semibold font-mono tabular-nums focus:border-rose-500 outline-none"></div>' +
+          '<div><label class="block text-[11px] text-gray-500 mb-0.5">Fecha de pago</label><input type="date" value="' + escapeHtml(prev.fecha || '') + '" class="pago-form-fecha w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs focus:border-rose-500 outline-none"></div>' +
+          '<div><label class="block text-[11px] text-gray-500 mb-0.5">Forma de pago</label><select class="pago-form-forma w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs bg-white focus:border-rose-500 outline-none">' +
+          '<option value="Efectivo"' + (prev.formaPago === 'Efectivo' ? ' selected' : '') + '>Efectivo</option>' +
+          '<option value="Transferencia"' + (prev.formaPago === 'Transferencia' ? ' selected' : '') + '>Transferencia</option>' +
+          '<option value="Tarjeta de Crédito"' + (prev.formaPago === 'Tarjeta de Crédito' ? ' selected' : '') + '>Tarjeta de Crédito</option>' +
+          '</select></div></div>';
+        cont.appendChild(div);
+      }
+      cont.querySelectorAll('input, select').forEach(inp => inp.addEventListener('input', actualizarResumenForm));
+      actualizarResumenForm();
+    }
+
+    function quitarSlotForm(idx) {
+      const cont = document.getElementById('contenedorPagosForm');
+      const items = Array.from(cont.querySelectorAll('.pago-form-item')).map(el => ({
+        monto: el.querySelector('.pago-form-monto').value,
+        fecha: el.querySelector('.pago-form-fecha').value,
+        formaPago: el.querySelector('.pago-form-forma').value
+      }));
+      items.splice(idx, 1);
+      slotsPagoForm = Math.max(1, slotsPagoForm - 1);
+      renderizarPagosForm(false, items);
+    }
+
+    function actualizarResumenForm() {
+      const totalPaquete = parseFloat(document.getElementById('inputTotalPaquete').value) || 0;
+      const apartado = parseFloat(document.getElementById('inputApartado').value) || 0;
+      const sumaParciales = Array.from(document.querySelectorAll('.pago-form-monto')).reduce((acc, el) => acc + (parseFloat(el.value) || 0), 0);
+      const sumaPagos = apartado + sumaParciales;
+      const estado = calcularEstadoSaldo(totalPaquete, sumaPagos);
+      document.getElementById('formSumaPagos').textContent = formatearMoneda(sumaPagos);
+      document.getElementById('formRestante').textContent = formatearMoneda(estado.restante);
+      const el = document.getElementById('formSaldoLiquidado');
+      el.textContent = estado.etiqueta;
+      el.className = 'text-sm ml-1 ' + (estado.liquidado ? 'text-emerald-700' : 'text-rose-700');
+      actualizarPerfilSuperior();
+    }
+
+    function renderizarChicasLindasForm() {
+      const cont = document.getElementById('contenedorChicasLindasForm');
+      document.getElementById('inputCantidadChicasLindas').value = formChicasLindas.length;
+      cont.innerHTML = '';
+      formChicasLindas.forEach((ch, idx) => {
+        const tot = calcularTotalesChica(ch);
+        const pagosHtml = (ch.pagosParciales || []).map((p, pIdx) =>
+          '<div class="flex flex-wrap items-center gap-2 bg-gray-50 border border-gray-200 rounded-lg p-2">' +
+          '<span class="text-[11px] font-bold text-gray-600">Pago #' + (pIdx + 1) + '</span>' +
+          '<input type="number" step="0.01" min="0" value="' + (parseFloat(p.monto) || 0) + '" onchange="actualizarPagoChicaForm(' + idx + ',' + pIdx + ',\'monto\',parseFloat(this.value)||0)" class="w-28 rounded-lg border border-gray-300 bg-white px-2 py-1 text-xs font-semibold font-mono tabular-nums">' +
+          '<input type="date" value="' + escapeHtml(p.fecha || '') + '" onchange="actualizarPagoChicaForm(' + idx + ',' + pIdx + ',\'fecha\',this.value)" class="rounded-lg border border-gray-300 bg-white px-2 py-1 text-xs">' +
+          '<select onchange="actualizarPagoChicaForm(' + idx + ',' + pIdx + ',\'formaPago\',this.value)" class="rounded-lg border border-gray-300 bg-white px-2 py-1 text-xs">' +
+          '<option value="Efectivo"' + ((p.formaPago || 'Efectivo') === 'Efectivo' ? ' selected' : '') + '>Efectivo</option>' +
+          '<option value="Transferencia"' + (p.formaPago === 'Transferencia' ? ' selected' : '') + '>Transferencia</option>' +
+          '<option value="Tarjeta de Crédito"' + (p.formaPago === 'Tarjeta de Crédito' ? ' selected' : '') + '>Tarjeta de Crédito</option>' +
+          '</select>' +
+          ((ch.pagosParciales || []).length > 1 ? '<button type="button" onclick="quitarPagoChicaForm(' + idx + ',' + pIdx + ')" class="text-xs text-red-600 hover:underline cursor-pointer">Quitar</button>' : '') +
+          '</div>'
+        ).join('');
+        const card = document.createElement('div');
+        card.className = 'bg-white/95 border border-gray-300 rounded-xl p-3.5 space-y-3';
+        card.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<div class="flex items-center gap-2"><span class="text-xs font-extrabold text-gray-900">Chica Linda #' + (idx + 1) + '</span>' +
+          '<input type="text" value="' + escapeHtml(ch.nombre || '') + '" onchange="actualizarCampoChicaForm(' + idx + ',\'nombre\',this.value)" class="rounded-lg border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-800"></div>' +
+          '<div class="flex items-center gap-2"><span class="text-xs font-bold px-2.5 py-1 rounded-lg ' + (tot.estado.liquidado ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-rose-100 text-rose-800 border border-rose-200') + '">' + escapeHtml(tot.estado.etiqueta) + '</span>' +
+          '<button type="button" onclick="quitarChicaForm(' + idx + ')" class="text-xs text-red-600 hover:underline cursor-pointer">Eliminar</button></div></div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' +
+          '<div><label class="block text-[11px] font-semibold text-gray-700 mb-1">Costo ($)</label><input type="number" step="0.01" min="0" value="' + (parseFloat(ch.costo) || 0) + '" onchange="actualizarCampoChicaForm(' + idx + ',\'costo\',parseFloat(this.value)||0)" class="w-full rounded-xl border border-gray-300 px-3 py-1.5 text-xs font-bold font-mono tabular-nums"></div>' +
+          '<div><label class="block text-[11px] font-semibold text-gray-700 mb-1">Apartado ($)</label><input type="number" step="0.01" min="0" value="' + (parseFloat(ch.apartado) || 0) + '" onchange="actualizarCampoChicaForm(' + idx + ',\'apartado\',parseFloat(this.value)||0)" class="w-full rounded-xl border border-gray-300 px-3 py-1.5 text-xs font-semibold font-mono tabular-nums text-emerald-800"></div>' +
+          '<div><label class="block text-[11px] font-semibold text-gray-700 mb-1">Fecha de pago</label><input type="date" value="' + escapeHtml(ch.fechaPago || '') + '" onchange="actualizarCampoChicaForm(' + idx + ',\'fechaPago\',this.value)" class="w-full rounded-xl border border-gray-300 px-3 py-1.5 text-xs"></div></div>' +
+          '<div class="space-y-2"><div class="flex items-center justify-between"><span class="text-[11px] font-bold text-gray-700">Pagos parciales</span><button type="button" onclick="agregarPagoChicaForm(' + idx + ')" class="text-[11px] font-semibold text-gray-800 bg-gray-200 hover:bg-gray-300 px-2.5 py-1 rounded-lg cursor-pointer">+ Agregar pago</button></div><div class="space-y-1.5">' + pagosHtml + '</div></div>';
+        cont.appendChild(card);
+      });
+      const res = calcularTotalesChicasGrupo(formChicasLindas);
+      document.getElementById('chicasFormTotalPaquetes').textContent = formatearMoneda(res.totalPaquetes);
+      document.getElementById('chicasFormTotalAbonado').textContent = formatearMoneda(res.totalAbonado);
+      const sEl = document.getElementById('chicasFormSaldoEstado');
+      sEl.textContent = res.estado.etiqueta;
+      sEl.className = 'text-sm ml-1 ' + (res.estado.liquidado ? 'text-emerald-800' : 'text-rose-700');
+    }
+
+    function actualizarCampoChicaForm(idx, campo, valor) { if (formChicasLindas[idx]) { formChicasLindas[idx][campo] = valor; renderizarChicasLindasForm(); } }
+    function agregarPagoChicaForm(idx) { if (formChicasLindas[idx]) { formChicasLindas[idx].pagosParciales.push({ monto: 0, fecha: hoyISO(), formaPago: 'Efectivo' }); renderizarChicasLindasForm(); } }
+    function actualizarPagoChicaForm(idx, pIdx, campo, valor) { if (formChicasLindas[idx]?.pagosParciales?.[pIdx]) { formChicasLindas[idx].pagosParciales[pIdx][campo] = valor; renderizarChicasLindasForm(); } }
+    function quitarPagoChicaForm(idx, pIdx) { if (formChicasLindas[idx]) { formChicasLindas[idx].pagosParciales.splice(pIdx, 1); renderizarChicasLindasForm(); } }
+    function quitarChicaForm(idx) { formChicasLindas.splice(idx, 1); renderizarChicasLindasForm(); }
+
+    function obtenerClientasFiltradas() {
+      const q = (document.getElementById('filterBusqueda').value || '').trim().toLowerCase();
+      const paq = document.getElementById('filterPaquete').value;
+      const exp = document.getElementById('filterExpo').value;
+      const sal = document.getElementById('filterSaldo').value;
+      const ord = document.getElementById('filterOrden').value;
+
+      let res = clientas.filter(c => {
+        if (paq !== 'ALL' && c.paquete !== paq) return false;
+        if (exp !== 'ALL' && (c.expoContrato || 'Otro') !== exp) return false;
+        const est = calcularEstadoSaldo(c.totalPaquete, sumarPagosClienta(c));
+        if (sal === 'LIQUIDADO' && !est.liquidado) return false;
+        if (sal === 'PENDIENTE' && est.liquidado) return false;
+        if (q) {
+          const chicasTxt = (c.chicasLindas || []).map(ch => ch.nombre || '').join(' ');
+          const txt = (c.nombre + ' ' + (c.numeroContrato || '') + ' ' + (c.telefono || '') + ' ' + c.maquillista + ' ' + c.estilista + ' ' + c.domicilioEvento + ' ' + chicasTxt).toLowerCase();
+          if (!txt.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (ord === 'fechaEvento') res.sort((a, b) => (a.fechaEvento || '9999').localeCompare(b.fechaEvento || '9999'));
+      else if (ord === 'saldoPendiente') res.sort((a, b) => calcularEstadoSaldo(b.totalPaquete, sumarPagosClienta(b)).restante - calcularEstadoSaldo(a.totalPaquete, sumarPagosClienta(a)).restante);
+      else if (ord === 'nombreAZ') res.sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es'));
+      return res;
+    }
+
+    function renderResumenAdmin(lista) {
+      const totalPaq = lista.reduce((a, c) => a + (parseFloat(c.totalPaquete) || 0), 0);
+      const totalAb = lista.reduce((a, c) => a + sumarPagosClienta(c), 0);
+      const totalPen = lista.reduce((a, c) => a + calcularEstadoSaldo(c.totalPaquete, sumarPagosClienta(c)).restante, 0);
+      const liquidados = lista.filter(c => calcularEstadoSaldo(c.totalPaquete, sumarPagosClienta(c)).liquidado).length;
+      const totalCh = lista.reduce((a, c) => a + (c.chicasLindas?.length || 0), 0);
+      const penCh = lista.reduce((a, c) => a + calcularTotalesChicasGrupo(c.chicasLindas).estado.restante, 0);
+
+      document.getElementById('adminSummaryStrip').innerHTML =
+        '<div class="bg-white rounded-2xl px-4 py-3.5 border border-rose-100 shadow-xs"><p class="text-xs font-medium text-gray-500">Contratos en Vista</p><p class="text-xl sm:text-2xl font-bold text-gray-900 font-mono tabular-nums mt-1">' + lista.length + '</p><p class="text-[11px] text-gray-500 mt-0.5">' + liquidados + ' liquidados · ' + totalCh + ' Chicas Lindas</p></div>' +
+        '<div class="bg-white rounded-2xl px-4 py-3.5 border border-rose-100 shadow-xs"><p class="text-xs font-medium text-gray-500">Total Paquetes Novias</p><p class="text-xl sm:text-2xl font-bold text-gray-900 font-mono tabular-nums mt-1">' + formatearMoneda(totalPaq) + '</p><p class="text-[11px] text-gray-500 mt-0.5">Valor contratado</p></div>' +
+        '<div class="bg-white rounded-2xl px-4 py-3.5 border border-rose-100 shadow-xs"><p class="text-xs font-medium text-gray-500">Total Cobrado Novias</p><p class="text-xl sm:text-2xl font-bold text-emerald-700 font-mono tabular-nums mt-1">' + formatearMoneda(totalAb) + '</p><p class="text-[11px] text-gray-500 mt-0.5">Apartados y parcialidades</p></div>' +
+        '<div class="bg-white rounded-2xl px-4 py-3.5 border border-rose-100 shadow-xs"><p class="text-xs font-medium text-gray-500">Saldo Pendiente</p><p class="text-xl sm:text-2xl font-bold text-rose-700 font-mono tabular-nums mt-1">' + formatearMoneda(totalPen) + '</p><p class="text-[11px] text-gray-500 mt-0.5 font-mono tabular-nums">Chicas Lindas por cobrar: ' + formatearMoneda(penCh) + '</p></div>';
+    }
+
+    function renderizarLista() {
+      const lista = obtenerClientasFiltradas();
+      renderResumenAdmin(lista);
+      document.getElementById('conteoContratosLista').textContent = lista.length;
+      document.getElementById('emptyState').classList.toggle('hidden', lista.length > 0);
+      document.getElementById('vistaTarjetasContenedor').classList.toggle('hidden', lista.length === 0 || vistaActual !== 'tarjetas');
+      document.getElementById('vistaTablaContenedor').classList.toggle('hidden', lista.length === 0 || vistaActual !== 'tabla');
+
+      document.getElementById('btnVistaTarjetas').className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ' + (vistaActual === 'tarjetas' ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-600 hover:text-gray-900');
+      document.getElementById('btnVistaTabla').className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ' + (vistaActual === 'tabla' ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-600 hover:text-gray-900');
+
+      if (vistaActual === 'tarjetas') renderizarTarjetas(lista);
+      else renderizarTabla(lista);
+    }
+
+    function toggleCardExpand(id) {
+      expandedCards[id] = !expandedCards[id];
+      renderizarLista();
+    }
+
+    function renderizarTarjetas(lista) {
+      const cont = document.getElementById('vistaTarjetasContenedor');
+      cont.innerHTML = lista.map((c, idx) => {
+        const tp = parseFloat(c.totalPaquete) || 0;
+        const ap = parseFloat(c.apartado) || 0;
+        const suma = sumarPagosClienta(c);
+        const est = calcularEstadoSaldo(tp, suma);
+        const pct = tp > 0 ? Math.min(100, Math.round((suma / tp) * 100)) : 0;
+        const chicas = c.chicasLindas || [];
+        const chTot = calcularTotalesChicasGrupo(chicas);
+        const exp = !!expandedCards[c.id];
+        const avatar = c.fotoPerfil
+          ? '<img src="' + escapeHtml(c.fotoPerfil) + '" alt="' + escapeHtml(c.nombre) + '" class="w-full h-full object-cover" />'
+          : '<span class="font-brand font-bold text-sm text-rose-700">' + escapeHtml(obtenerIniciales(c.nombre)) + '</span>';
+
+        let detalleHtml = '';
+        if (exp) {
+          const pagosList = (c.pagosParciales || []).map((p, pIdx) =>
+            '<div class="flex flex-wrap items-center gap-1.5 bg-rose-50/50 border border-rose-200/70 rounded-lg p-2">' +
+            '<span class="text-[11px] font-bold text-gray-500">#' + (pIdx + 1) + '</span>' +
+            '<input type="number" step="0.01" min="0" value="' + (parseFloat(p.monto) || 0) + '" onchange="actualizarPagoParcial(\'' + c.id + '\',' + pIdx + ',\'monto\',parseFloat(this.value)||0)" class="w-24 bg-white border border-gray-200 rounded px-2 py-1 text-xs font-semibold font-mono tabular-nums">' +
+            '<input type="date" value="' + escapeHtml(p.fecha || '') + '" onchange="actualizarPagoParcial(\'' + c.id + '\',' + pIdx + ',\'fecha\',this.value)" class="bg-white border border-gray-200 rounded px-2 py-1 text-xs">' +
+            '<select onchange="actualizarPagoParcial(\'' + c.id + '\',' + pIdx + ',\'formaPago\',this.value)" class="bg-white border border-gray-200 rounded px-2 py-1 text-xs"><option value="Efectivo"' + ((p.formaPago || 'Efectivo') === 'Efectivo' ? ' selected' : '') + '>Efectivo</option><option value="Transferencia"' + (p.formaPago === 'Transferencia' ? ' selected' : '') + '>Transferencia</option><option value="Tarjeta de Crédito"' + (p.formaPago === 'Tarjeta de Crédito' ? ' selected' : '') + '>Tarjeta de Crédito</option></select>' +
+            ((c.pagosParciales || []).length > 1 ? '<button type="button" onclick="eliminarPagoParcial(\'' + c.id + '\',' + pIdx + ')" class="text-xs text-red-500 px-1 cursor-pointer">✕</button>' : '') +
+            '</div>'
+          ).join('');
+
+          const chicasList = chicas.map((ch, chIdx) => {
+            const ct = calcularTotalesChica(ch);
+            return '<div class="bg-white border border-gray-300 rounded-lg p-2.5 space-y-2">' +
+              '<div class="flex items-center justify-between gap-2"><input type="text" value="' + escapeHtml(ch.nombre) + '" onchange="actualizarCampoChicaLista(\'' + c.id + '\',' + chIdx + ',\'nombre\',this.value)" class="text-xs font-bold border border-gray-200 rounded px-2 py-1 flex-1"><span class="text-[11px] font-bold ' + (ct.estado.liquidado ? 'text-emerald-700' : 'text-rose-700') + '">' + escapeHtml(ct.estado.etiqueta) + '</span><button type="button" onclick="eliminarChicaLista(\'' + c.id + '\',' + chIdx + ')" class="text-xs text-red-600 cursor-pointer">✕</button></div>' +
+              '<div class="grid grid-cols-3 gap-2 text-[11px]">' +
+              '<div><span class="text-gray-500 block">Costo</span><input type="number" step="0.01" min="0" value="' + (parseFloat(ch.costo) || 0) + '" onchange="actualizarCampoChicaLista(\'' + c.id + '\',' + chIdx + ',\'costo\',parseFloat(this.value)||0)" class="w-full border border-gray-200 rounded px-1.5 py-1 font-semibold font-mono"></div>' +
+              '<div><span class="text-gray-500 block">Apartado</span><input type="number" step="0.01" min="0" value="' + (parseFloat(ch.apartado) || 0) + '" onchange="actualizarCampoChicaLista(\'' + c.id + '\',' + chIdx + ',\'apartado\',parseFloat(this.value)||0)" class="w-full border border-gray-200 rounded px-1.5 py-1 font-semibold font-mono text-emerald-800"></div>' +
+              '<div><span class="text-gray-500 block">Fecha</span><input type="date" value="' + escapeHtml(ch.fechaPago || '') + '" onchange="actualizarCampoChicaLista(\'' + c.id + '\',' + chIdx + ',\'fechaPago\',this.value)" class="w-full border border-gray-200 rounded px-1 py-1"></div>' +
+              '</div><button type="button" onclick="agregarPagoChicaLista(\'' + c.id + '\',' + chIdx + ')" class="text-[11px] font-semibold underline cursor-pointer">+ Agregar pago</button>' +
+              '<div class="space-y-1">' + (ch.pagosParciales || []).map((p, pIdx) =>
+                '<div class="flex flex-wrap items-center gap-1 bg-gray-50 border border-gray-200 rounded px-1.5 py-1"><span class="text-[10px] font-bold text-gray-500">P' + (pIdx + 1) + '</span><input type="number" step="0.01" min="0" value="' + (parseFloat(p.monto) || 0) + '" onchange="actualizarPagoChicaLista(\'' + c.id + '\',' + chIdx + ',' + pIdx + ',\'monto\',parseFloat(this.value)||0)" class="w-20 bg-white border border-gray-200 rounded px-1.5 py-0.5 text-[11px] font-mono"><input type="date" value="' + escapeHtml(p.fecha || '') + '" onchange="actualizarPagoChicaLista(\'' + c.id + '\',' + chIdx + ',' + pIdx + ',\'fecha\',this.value)" class="bg-white border border-gray-200 rounded px-1 py-0.5 text-[11px]"><select onchange="actualizarPagoChicaLista(\'' + c.id + '\',' + chIdx + ',' + pIdx + ',\'formaPago\',this.value)" class="bg-white border border-gray-200 rounded px-1 py-0.5 text-[11px]"><option value="Efectivo"' + ((p.formaPago || 'Efectivo') === 'Efectivo' ? ' selected' : '') + '>Efectivo</option><option value="Transferencia"' + (p.formaPago === 'Transferencia' ? ' selected' : '') + '>Transferencia</option><option value="Tarjeta de Crédito"' + (p.formaPago === 'Tarjeta de Crédito' ? ' selected' : '') + '>Tarjeta de Crédito</option></select></div>'
+              ).join('') + '</div></div>';
+          }).join('');
+
+          detalleHtml = '<div class="pt-3 border-t border-rose-100 space-y-4">' +
+            '<div class="space-y-2"><div class="flex items-center justify-between"><span class="text-xs font-bold text-rose-900 uppercase">Pagos Parciales Novia</span><button type="button" onclick="agregarPagoParcial(\'' + c.id + '\')" class="text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg border border-rose-200 cursor-pointer">+ Pago parcial</button></div><div class="space-y-1.5">' + pagosList + '</div></div>' +
+            '<div class="space-y-2 bg-[#E5E7EB]/70 border border-gray-300 rounded-xl p-3"><div class="flex items-center justify-between"><span class="text-xs font-bold text-gray-900">Chicas Lindas (' + chicas.length + ')</span><button type="button" onclick="agregarChicaLista(\'' + c.id + '\')" class="text-xs font-semibold text-white bg-gray-900 px-2.5 py-1 rounded-lg cursor-pointer">+ Habilitar Chica Linda</button></div>' + chicasList + '</div>' +
+            '</div>';
+        }
+
+        return '<article class="bg-white rounded-2xl border border-rose-200/80 shadow-xs overflow-hidden flex flex-col">' +
+          '<div class="p-4 border-b border-rose-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+          '<div class="flex items-center gap-3 min-w-0"><div class="w-14 h-14 rounded-full overflow-hidden bg-rose-50 border-2 border-rose-200 shrink-0 flex items-center justify-center">' + avatar + '</div>' +
+          '<div class="min-w-0"><div class="flex items-center gap-2"><span class="text-xs font-mono text-gray-400">#' + (idx + 1) + '</span><h3 class="text-base font-bold text-gray-900 truncate">' + escapeHtml(c.nombre) + '</h3></div>' +
+          '<p class="text-xs text-gray-600 mt-0.5 truncate"><span class="font-mono font-semibold text-gray-800">' + escapeHtml(c.numeroContrato || 'Sin contrato') + '</span> · ' + escapeHtml(c.paquete) + ' · ' + escapeHtml(c.expoContrato || 'Otro') + '</p>' +
+          '<p class="text-xs text-gray-500 mt-1">' + escapeHtml(c.telefono || 'Sin teléfono') + ' · Evento: ' + escapeHtml(c.fechaEvento || 'Sin fecha') + '</p></div></div>' +
+          '<div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">' +
+          '<span class="px-2.5 py-1 rounded-lg text-xs font-bold ' + (est.liquidado ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-rose-100 text-rose-800 border border-rose-200') + '">' + (est.liquidado ? 'Liquidado ($0.00)' : 'Resta ' + formatearMoneda(est.restante)) + '</span>' +
+          '<div class="flex items-center gap-1.5"><button type="button" onclick="cargarNoviaEnPerfil(\'' + c.id + '\')" class="px-2.5 py-1.5 text-xs font-semibold text-gray-800 bg-gray-100 hover:bg-gray-200 rounded-lg cursor-pointer">Editar Perfil</button><button type="button" onclick="eliminarClienta(\'' + c.id + '\')" class="px-2 py-1.5 text-xs text-red-600 hover:bg-red-50 rounded-lg cursor-pointer">Borrar</button></div></div></div>' +
+          '<div class="p-4 space-y-3">' +
+          '<div class="grid grid-cols-3 gap-3 text-xs"><div><span class="text-gray-500 block">Paquete Novia</span><strong class="text-sm font-bold text-gray-900 font-mono tabular-nums">' + formatearMoneda(tp) + '</strong></div><div><span class="text-gray-500 block">Total Pagado</span><strong class="text-sm font-bold text-emerald-700 font-mono tabular-nums">' + formatearMoneda(suma) + '</strong></div><div><span class="text-gray-500 block">Chicas Lindas (' + chicas.length + ')</span><strong class="text-sm font-bold font-mono tabular-nums ' + (chTot.estado.liquidado ? 'text-emerald-700' : 'text-gray-800') + '">' + (chicas.length === 0 ? '$0.00' : (chTot.estado.liquidado ? 'Liquidado' : 'Resta ' + formatearMoneda(chTot.estado.restante))) + '</strong></div></div>' +
+          '<div class="space-y-1"><div class="w-full h-2 bg-rose-100 rounded-full overflow-hidden"><div class="h-full ' + (est.liquidado ? 'bg-emerald-500' : 'bg-rose-500') + '" style="width:' + pct + '%"></div></div><div class="flex justify-between text-[11px] text-gray-500 font-mono tabular-nums"><span>Apartado: ' + formatearMoneda(ap) + '</span><span>' + pct + '% cubierto</span></div></div>' +
+          '<div class="pt-2 border-t border-gray-100 space-y-1 text-xs text-gray-600"><div><strong class="text-gray-800">Equipo:</strong> ' + escapeHtml(c.maquillista || '—') + ' / ' + escapeHtml(c.estilista || '—') + ' · <strong class="text-gray-800">Citas:</strong> MyP ' + escapeHtml(c.citaPruebaMyP || '—') + ' · Facial ' + escapeHtml(c.citaFacial || '—') + '</div>' +
+          '<div class="flex flex-wrap items-center justify-between gap-2"><span class="truncate"><strong class="text-gray-800">Lugar:</strong> ' + escapeHtml(c.domicilioEvento || 'Sin domicilio') + '</span><a href="' + escapeHtml(construirUrlGoogleMaps(c.domicilioEvento)) + '" target="_blank" rel="noopener noreferrer" class="font-semibold text-rose-700 underline">Google Maps</a></div>' +
+          (c.comentarios ? '<div class="bg-rose-50/50 rounded-lg px-2.5 py-1.5"><strong class="text-gray-800">Notas:</strong> ' + escapeHtml(c.comentarios) + '</div>' : '') + '</div>' +
+          '<button type="button" onclick="toggleCardExpand(\'' + c.id + '\')" class="w-full py-2 text-xs font-semibold text-gray-700 bg-gray-50 hover:bg-rose-50 border border-gray-200 rounded-xl transition cursor-pointer">' + (exp ? 'Ocultar detalle de pagos y Chicas Lindas' : 'Administrar pagos parciales y Chicas Lindas') + '</button>' +
+          detalleHtml + '</div></article>';
+      }).join('');
+    }
+
+    function renderizarTabla(lista) {
+      const tbody = document.getElementById('cuerpoTablaClientas');
+      tbody.innerHTML = '';
+      lista.forEach((c, idx) => {
+        const tp = parseFloat(c.totalPaquete) || 0;
+        const ap = parseFloat(c.apartado) || 0;
+        const pagos = c.pagosParciales || [];
+        const suma = sumarPagosClienta(c);
+        const est = calcularEstadoSaldo(tp, suma);
+        const chicas = c.chicasLindas || [];
+        const chGrupo = calcularTotalesChicasGrupo(chicas);
+
+        const avatar = c.fotoPerfil
+          ? '<img src="' + escapeHtml(c.fotoPerfil) + '" alt="" class="w-full h-full object-cover" />'
+          : '<span class="text-[11px] font-bold text-rose-700">' + escapeHtml(obtenerIniciales(c.nombre)) + '</span>';
+
+        const pagosHtml = pagos.map((p, pIdx) =>
+          '<div class="flex flex-wrap items-center gap-1.5 bg-rose-50/60 border border-rose-200/80 rounded-lg p-1.5">' +
+          '<span class="text-[10px] font-bold text-gray-500">#' + (pIdx + 1) + '</span>' +
+          '<input type="number" step="0.01" min="0" value="' + (parseFloat(p.monto) || 0) + '" onchange="actualizarPagoParcial(\'' + c.id + '\',' + pIdx + ',\'monto\',parseFloat(this.value)||0)" class="editable-cell w-24 bg-white border border-gray-200 rounded px-1.5 py-1 text-xs font-semibold font-mono">' +
+          '<input type="date" value="' + escapeHtml(p.fecha || '') + '" onchange="actualizarPagoParcial(\'' + c.id + '\',' + pIdx + ',\'fecha\',this.value)" class="editable-cell bg-white border border-gray-200 rounded px-1.5 py-1 text-xs">' +
+          '<select onchange="actualizarPagoParcial(\'' + c.id + '\',' + pIdx + ',\'formaPago\',this.value)" class="editable-cell bg-white border border-gray-200 rounded px-1.5 py-1 text-xs"><option value="Efectivo"' + ((p.formaPago || 'Efectivo') === 'Efectivo' ? ' selected' : '') + '>Efectivo</option><option value="Transferencia"' + (p.formaPago === 'Transferencia' ? ' selected' : '') + '>Transferencia</option><option value="Tarjeta de Crédito"' + (p.formaPago === 'Tarjeta de Crédito' ? ' selected' : '') + '>Tarjeta de Crédito</option></select>' +
+          (pagos.length > 1 ? '<button type="button" onclick="eliminarPagoParcial(\'' + c.id + '\',' + pIdx + ')" class="text-xs text-red-500 px-1 cursor-pointer">✕</button>' : '') +
+          '</div>'
+        ).join('');
+
+        const chicasHtml = chicas.map((ch, chIdx) => {
+          const ct = calcularTotalesChica(ch);
+          return '<div class="bg-[#E5E7EB]/80 border border-gray-300 rounded-lg p-2 space-y-1.5">' +
+            '<div class="flex items-center justify-between gap-1"><input type="text" value="' + escapeHtml(ch.nombre || '') + '" onchange="actualizarCampoChicaLista(\'' + c.id + '\',' + chIdx + ',\'nombre\',this.value)" class="editable-cell w-36 bg-white/80 rounded px-1.5 py-0.5 text-xs font-bold"><button type="button" onclick="eliminarChicaLista(\'' + c.id + '\',' + chIdx + ')" class="text-[11px] text-red-600 cursor-pointer">✕</button></div>' +
+            '<div class="grid grid-cols-3 gap-1 text-[11px]"><div><span class="text-[10px] text-gray-600 block">Costo</span><input type="number" step="0.01" min="0" value="' + (parseFloat(ch.costo) || 0) + '" onchange="actualizarCampoChicaLista(\'' + c.id + '\',' + chIdx + ',\'costo\',parseFloat(this.value)||0)" class="editable-cell w-full bg-white rounded px-1.5 py-0.5 font-semibold font-mono"></div><div><span class="text-[10px] text-gray-600 block">Apartado</span><input type="number" step="0.01" min="0" value="' + (parseFloat(ch.apartado) || 0) + '" onchange="actualizarCampoChicaLista(\'' + c.id + '\',' + chIdx + ',\'apartado\',parseFloat(this.value)||0)" class="editable-cell w-full bg-white rounded px-1.5 py-0.5 font-semibold font-mono text-emerald-800"></div><div><span class="text-[10px] text-gray-600 block">Fecha</span><input type="date" value="' + escapeHtml(ch.fechaPago || '') + '" onchange="actualizarCampoChicaLista(\'' + c.id + '\',' + chIdx + ',\'fechaPago\',this.value)" class="editable-cell w-full bg-white rounded px-1 py-0.5"></div></div>' +
+            '<div class="flex items-center justify-between text-[10px] pt-0.5"><button type="button" onclick="agregarPagoChicaLista(\'' + c.id + '\',' + chIdx + ')" class="font-semibold underline cursor-pointer">+ Pago</button><span class="font-bold ' + (ct.estado.liquidado ? 'text-emerald-800' : 'text-rose-700') + '">' + escapeHtml(ct.estado.etiqueta) + '</span></div></div>';
+        }).join('');
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-rose-50/30 transition-colors align-top';
+        tr.innerHTML =
+          '<td class="py-2.5 px-2 text-center text-xs font-semibold text-gray-400 font-mono">' + (idx + 1) + '</td>' +
+          '<td class="py-2 px-2"><div class="flex items-center gap-2"><button type="button" onclick="cargarNoviaEnPerfil(\'' + c.id + '\')" class="w-9 h-9 rounded-full overflow-hidden bg-rose-50 border border-rose-200 shrink-0 flex items-center justify-center cursor-pointer">' + avatar + '</button><input type="text" value="' + escapeHtml(c.nombre) + '" onchange="actualizarCampoClienta(\'' + c.id + '\',\'nombre\',this.value)" class="editable-cell w-40 bg-transparent rounded-lg px-2 py-1.5 font-semibold text-gray-900 text-sm"></div></td>' +
+          '<td class="py-2 px-2"><select onchange="actualizarCampoClienta(\'' + c.id + '\',\'expoContrato\',this.value)" class="editable-cell w-36 bg-transparent border border-gray-200 rounded-lg px-2 py-1.5 text-xs"><option value="Expo me Caso"' + (c.expoContrato === 'Expo me Caso' ? ' selected' : '') + '>Expo me Caso</option><option value="Expo TuBoda"' + (c.expoContrato === 'Expo TuBoda' ? ' selected' : '') + '>Expo TuBoda</option><option value="Otro"' + (c.expoContrato === 'Otro' ? ' selected' : '') + '>Otro</option></select></td>' +
+          '<td class="py-2 px-2"><input type="text" value="' + escapeHtml(c.numeroContrato || '') + '" onchange="actualizarCampoClienta(\'' + c.id + '\',\'numeroContrato\',this.value)" class="editable-cell w-28 bg-transparent rounded-lg px-2 py-1.5 font-mono text-xs font-semibold"></td>' +
+          '<td class="py-2 px-2"><input type="tel" value="' + escapeHtml(c.telefono || '') + '" onchange="actualizarCampoClienta(\'' + c.id + '\',\'telefono\',this.value)" class="editable-cell w-32 bg-transparent rounded-lg px-2 py-1.5 text-xs"></td>' +
+          '<td class="py-2 px-2"><select onchange="actualizarCampoClienta(\'' + c.id + '\',\'paquete\',this.value)" class="editable-cell w-36 bg-rose-50/50 border border-rose-200 rounded-lg px-2 py-1.5 text-xs font-semibold"><option value="Elite"' + (c.paquete === 'Elite' ? ' selected' : '') + '>Elite</option><option value="Fashion"' + (c.paquete === 'Fashion' ? ' selected' : '') + '>Fashion</option><option value="Bach"' + (c.paquete === 'Bach' ? ' selected' : '') + '>Bach</option><option value="Paquete especial"' + (c.paquete === 'Paquete especial' ? ' selected' : '') + '>Paquete especial</option></select></td>' +
+          '<td class="py-2 px-2"><input type="number" step="0.01" min="0" value="' + tp + '" onchange="actualizarCampoClienta(\'' + c.id + '\',\'totalPaquete\',parseFloat(this.value)||0)" class="editable-cell w-28 bg-transparent rounded-lg px-2 py-1.5 font-bold font-mono text-sm"></td>' +
+          '<td class="py-2 px-2"><input type="number" step="0.01" min="0" value="' + ap + '" onchange="actualizarCampoClienta(\'' + c.id + '\',\'apartado\',parseFloat(this.value)||0)" class="editable-cell w-28 bg-transparent rounded-lg px-2 py-1.5 font-semibold font-mono text-emerald-800 text-sm"></td>' +
+          '<td class="py-2 px-2"><div class="space-y-1.5 min-w-[380px]">' + pagosHtml + '<button type="button" onclick="agregarPagoParcial(\'' + c.id + '\')" class="text-[11px] font-semibold text-rose-700 bg-rose-100/70 px-2.5 py-1 rounded-lg cursor-pointer">+ Pago parcial</button></div></td>' +
+          '<td class="py-2.5 px-2.5 font-bold font-mono tabular-nums text-emerald-700 whitespace-nowrap">' + formatearMoneda(suma) + '</td>' +
+          '<td class="py-2.5 px-2.5 whitespace-nowrap"><span class="inline-block px-2.5 py-1 rounded-lg text-xs font-extrabold ' + (est.liquidado ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-rose-100 text-rose-800 border border-rose-200') + '">' + escapeHtml(est.etiqueta) + '</span></td>' +
+          '<td class="py-2 px-2"><div class="space-y-1.5 min-w-[320px]"><div class="text-[11px] font-bold text-gray-700 font-mono">Cantidad: ' + chicas.length + ' · Total: ' + formatearMoneda(chGrupo.totalPaquetes) + ' · Pagado: ' + formatearMoneda(chGrupo.totalAbonado) + '</div>' + chicasHtml + '<button type="button" onclick="agregarChicaLista(\'' + c.id + '\')" class="text-[11px] font-semibold text-gray-900 bg-[#E5E7EB] px-2.5 py-1 rounded-lg cursor-pointer">+ Habilitar chica linda</button></div></td>' +
+          '<td class="py-2.5 px-2.5 whitespace-nowrap"><span class="inline-block px-2.5 py-1 rounded-lg text-xs font-extrabold ' + (chGrupo.estado.liquidado ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-gray-200 text-gray-900 border border-gray-300') + '">' + escapeHtml(chGrupo.estado.etiqueta) + '</span></td>' +
+          '<td class="py-2 px-2"><input type="date" value="' + escapeHtml(c.fechaEvento || '') + '" onchange="actualizarCampoClienta(\'' + c.id + '\',\'fechaEvento\',this.value)" class="editable-cell bg-transparent rounded-lg px-2 py-1.5 text-xs"></td>' +
+          '<td class="py-2 px-2"><div class="space-y-1 w-60"><input type="text" value="' + escapeHtml(c.domicilioEvento || '') + '" onchange="actualizarCampoClienta(\'' + c.id + '\',\'domicilioEvento\',this.value)" class="editable-cell w-full bg-transparent rounded-lg px-2 py-1 text-xs"><a href="' + escapeHtml(construirUrlGoogleMaps(c.domicilioEvento)) + '" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-rose-700 px-2 underline">Ver en Google Maps</a></div></td>' +
+          '<td class="py-2 px-2"><input type="date" value="' + escapeHtml(c.citaPruebaMyP || '') + '" onchange="actualizarCampoClienta(\'' + c.id + '\',\'citaPruebaMyP\',this.value)" class="editable-cell bg-transparent rounded-lg px-2 py-1.5 text-xs"></td>' +
+          '<td class="py-2 px-2"><input type="date" value="' + escapeHtml(c.citaFacial || '') + '" onchange="actualizarCampoClienta(\'' + c.id + '\',\'citaFacial\',this.value)" class="editable-cell bg-transparent rounded-lg px-2 py-1.5 text-xs"></td>' +
+          '<td class="py-2 px-2"><input type="text" value="' + escapeHtml(c.maquillista || '') + '" onchange="actualizarCampoClienta(\'' + c.id + '\',\'maquillista\',this.value)" class="editable-cell w-36 bg-transparent rounded-lg px-2 py-1.5 text-xs"></td>' +
+          '<td class="py-2 px-2"><input type="text" value="' + escapeHtml(c.estilista || '') + '" onchange="actualizarCampoClienta(\'' + c.id + '\',\'estilista\',this.value)" class="editable-cell w-36 bg-transparent rounded-lg px-2 py-1.5 text-xs"></td>' +
+          '<td class="py-2 px-2"><input type="text" value="' + escapeHtml(c.comentarios || '') + '" onchange="actualizarCampoClienta(\'' + c.id + '\',\'comentarios\',this.value)" class="editable-cell w-52 bg-transparent rounded-lg px-2 py-1.5 text-xs"></td>' +
+          '<td class="py-2.5 px-2 text-center"><div class="flex gap-1 justify-center"><button type="button" onclick="cargarNoviaEnPerfil(\'' + c.id + '\')" class="px-2 py-1 text-xs text-gray-700 bg-gray-100 rounded-lg cursor-pointer">Editar</button><button type="button" onclick="eliminarClienta(\'' + c.id + '\')" class="px-2 py-1 text-xs text-red-600 bg-red-50 rounded-lg cursor-pointer">Borrar</button></div></td>';
+        tbody.appendChild(tr);
+      });
+    }
+
+    function actualizarCampoClienta(id, campo, val) { const c = clientas.find(x => x.id === id); if (!c) return; c[campo] = val; guardarClientas(); renderizarLista(); mostrarToast('Dato actualizado'); }
+    function agregarPagoParcial(id) { const c = clientas.find(x => x.id === id); if (!c) return; c.pagosParciales = c.pagosParciales || []; c.pagosParciales.push({ monto: 0, fecha: hoyISO(), formaPago: 'Efectivo' }); guardarClientas(); renderizarLista(); mostrarToast('Pago parcial habilitado'); }
+    function actualizarPagoParcial(id, pIdx, campo, val) { const c = clientas.find(x => x.id === id); if (!c?.pagosParciales?.[pIdx]) return; c.pagosParciales[pIdx][campo] = val; guardarClientas(); renderizarLista(); mostrarToast('Pago actualizado'); }
+    function eliminarPagoParcial(id, pIdx) { const c = clientas.find(x => x.id === id); if (!c?.pagosParciales) return; c.pagosParciales.splice(pIdx, 1); guardarClientas(); renderizarLista(); mostrarToast('Pago eliminado'); }
+    function agregarChicaLista(id) { const c = clientas.find(x => x.id === id); if (!c) return; c.chicasLindas = c.chicasLindas || []; c.chicasLindas.push({ nombre: 'Chica Linda #' + (c.chicasLindas.length + 1), costo: 0, apartado: 0, fechaPago: '', pagosParciales: [{ monto: 0, fecha: '', formaPago: 'Efectivo' }] }); guardarClientas(); renderizarLista(); mostrarToast('Chica Linda agregada'); }
+    function actualizarCampoChicaLista(id, chIdx, campo, val) { const c = clientas.find(x => x.id === id); if (!c?.chicasLindas?.[chIdx]) return; c.chicasLindas[chIdx][campo] = val; guardarClientas(); renderizarLista(); mostrarToast('Chica Linda actualizada'); }
+    function agregarPagoChicaLista(id, chIdx) { const c = clientas.find(x => x.id === id); if (!c?.chicasLindas?.[chIdx]) return; c.chicasLindas[chIdx].pagosParciales = c.chicasLindas[chIdx].pagosParciales || []; c.chicasLindas[chIdx].pagosParciales.push({ monto: 0, fecha: hoyISO(), formaPago: 'Efectivo' }); guardarClientas(); renderizarLista(); mostrarToast('Pago agregado'); }
+    function actualizarPagoChicaLista(id, chIdx, pIdx, campo, val) { const c = clientas.find(x => x.id === id); if (!c?.chicasLindas?.[chIdx]?.pagosParciales?.[pIdx]) return; c.chicasLindas[chIdx].pagosParciales[pIdx][campo] = val; guardarClientas(); renderizarLista(); mostrarToast('Pago actualizado'); }
+    function eliminarChicaLista(id, chIdx) { const c = clientas.find(x => x.id === id); if (!c?.chicasLindas) return; c.chicasLindas.splice(chIdx, 1); guardarClientas(); renderizarLista(); mostrarToast('Chica Linda eliminada'); }
+    function eliminarClienta(id) {
+      const c = clientas.find(x => x.id === id); if (!c) return;
+      abrirModalConfirmacion('Eliminar contrato', '¿Deseas eliminar el contrato de "' + c.nombre + '"?', () => {
+        clientas = clientas.filter(x => x.id !== id);
+        if (editingId === id) reiniciarPerfilYFormulario();
+        guardarClientas(); renderizarLista(); mostrarToast('Contrato eliminado');
+      });
+    }
+
+    function exportarCSV(listaParam, prefix) {
+      const lista = listaParam || obtenerClientasFiltradas();
+      if (!lista.length) { mostrarToast('No hay contratos para exportar'); return; }
+      const headers = ['Novia','Expo','No. Contrato','Telefono','Paquete','Precio Paquete','Apartado','Pagos Parciales','Total Pagado','Saldo Liquidado','Cant Chicas Lindas','Detalle Chicas Lindas','Saldo Chicas Lindas','Fecha Evento','Domicilio','Google Maps','Prueba MyP','Cita Facial','Maquillista','Estilista','Comentarios'];
+      const filas = lista.map(c => {
+        const tp = parseFloat(c.totalPaquete) || 0, ap = parseFloat(c.apartado) || 0, suma = sumarPagosClienta(c), est = calcularEstadoSaldo(tp, suma);
+        const detP = (c.pagosParciales || []).map((p, i) => 'Pago ' + (i + 1) + ': $' + (parseFloat(p.monto) || 0).toFixed(2) + ' | ' + (p.fecha || 's/f') + ' | ' + (p.formaPago || 'Efectivo')).join(' ; ');
+        const chicas = c.chicasLindas || [], chG = calcularTotalesChicasGrupo(chicas);
+        const detCh = chicas.map((ch, i) => { const ct = calcularTotalesChica(ch); return (ch.nombre || 'Chica ' + (i + 1)) + ' [Costo: $' + ct.costo.toFixed(2) + ', Apartado: $' + ct.apartado.toFixed(2) + ', Estado: ' + ct.estado.etiqueta + ']'; }).join(' | ');
+        return [c.nombre, c.expoContrato, c.numeroContrato, c.telefono, c.paquete, tp.toFixed(2), ap.toFixed(2), detP, suma.toFixed(2), est.etiqueta, chicas.length, detCh, chG.estado.etiqueta, c.fechaEvento, c.domicilioEvento, construirUrlGoogleMaps(c.domicilioEvento), c.citaPruebaMyP, c.citaFacial, c.maquillista, c.estilista, c.comentarios]
+          .map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',');
+      });
+      descargarArchivo('﻿' + [headers.join(','), ...filas].join('\n'), (prefix || 'BACH_Studio_Contratos') + '_' + hoyISO() + '.csv', 'text/csv;charset=utf-8;');
+      mostrarToast('CSV descargado');
+    }
+
+    function descargarArchivo(contenido, nombre, mime) {
+      const blob = new Blob([contenido], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = nombre; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 15000);
+    }
+
+    async function descargarCopiaHtmlConDatos() {
+      const clone = document.documentElement.cloneNode(true);
+      const seedEl = clone.querySelector('#bachInitialSeedJson');
+      if (seedEl) {
+        seedEl.textContent = JSON.stringify({
+          clientas,
+          listasGuardadas
+        }).replace(/</g, '\\u003c');
+      }
+      ['vistaTarjetasContenedor', 'cuerpoTablaClientas', 'adminSummaryStrip', 'contenedorPagosForm', 'contenedorChicasLindasForm'].forEach(id => {
+        const el = clone.querySelector('#' + id);
+        if (el) el.innerHTML = '';
+      });
+      ['confirmModal', 'guardarListaModal', 'consultarListasModal'].forEach(id => {
+        const el = clone.querySelector('#' + id);
+        if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+      });
+      const toastEl = clone.querySelector('#toastNotification');
+      if (toastEl) toastEl.classList.add('translate-y-20', 'opacity-0');
+      const formEl = clone.querySelector('#clienteForm');
+      if (formEl) formEl.classList.remove('hidden');
+      const herrPanel = clone.querySelector('#herramientasOcultasPanel');
+      if (herrPanel) herrPanel.classList.add('hidden');
+      const herrBtn = clone.querySelector('#btnToggleHerramientas');
+      if (herrBtn) herrBtn.textContent = 'Mostrar oculto';
+
+      const htmlActual = '<!DOCTYPE html>\n' + clone.outerHTML;
+      const nombre = 'BACH_Studio_Contratos_' + hoyISO() + '.html';
+      if (typeof window.showSaveFilePicker === 'function') {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: nombre,
+            types: [{ description: 'Página Web HTML', accept: { 'text/html': ['.html', '.htm'] } }]
+          });
+          const w = await handle.createWritable();
+          await w.write(htmlActual);
+          await w.close();
+          mostrarToast('Archivo HTML guardado con tus datos actuales');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      descargarArchivo(htmlActual, nombre, 'text/html;charset=utf-8;');
+      mostrarToast('Copia HTML descargada con tus datos actuales');
+    }
+
+    function abrirModalGuardarLista() {
+      if (!clientas.length) { mostrarToast('No hay novias para guardar'); return; }
+      document.getElementById('inputNombreListaNovias').value = 'Lista de Novias (' + new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }) + ')';
+      document.getElementById('conteoNoviasActualGuardar').textContent = clientas.length + (clientas.length === 1 ? ' novia' : ' novias');
+      const m = document.getElementById('guardarListaModal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function cerrarModalGuardarLista() { const m = document.getElementById('guardarListaModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    function ejecutarGuardarListaNovias() {
+      const nom = (document.getElementById('inputNombreListaNovias').value || '').trim() || ('Lista de Novias - ' + hoyISO());
+      listasGuardadas.unshift({
+        id: 'lista-' + Date.now(),
+        nombreLista: nom,
+        fechaGuardado: new Date().toLocaleString('es-MX'),
+        novias: JSON.parse(JSON.stringify(clientas))
+      });
+      persistirListasGuardadas();
+      cerrarModalGuardarLista();
+      mostrarToast('Lista "' + nom + '" guardada');
+    }
+
+    function renderizarListasGuardadas() {
+      const cont = document.getElementById('contenedorListasGuardadas');
+      const q = (document.getElementById('buscarEnListasGuardadas').value || '').trim().toLowerCase();
+      const filtradas = listasGuardadas.filter(item => {
+        if (!q) return true;
+        const nTxt = (item.novias || []).map(n => n.nombre + ' ' + (n.numeroContrato || '')).join(' ');
+        return (item.nombreLista + ' ' + item.fechaGuardado + ' ' + nTxt).toLowerCase().includes(q);
+      });
+      document.getElementById('resumenListasGuardadasModal').textContent = filtradas.length + (filtradas.length === 1 ? ' lista guardada' : ' listas guardadas');
+      if (!filtradas.length) {
+        cont.innerHTML = '<div class="bg-white rounded-2xl border border-rose-100 p-8 text-center"><h4 class="text-sm font-bold text-gray-900">No hay listas guardadas</h4></div>';
+        return;
+      }
+      cont.innerHTML = filtradas.map(lista => {
+        const novias = lista.novias || [];
+        return '<div class="bg-white rounded-2xl border border-rose-200/80 shadow-xs overflow-hidden">' +
+          '<div class="px-4 py-3 bg-gray-100/80 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+          '<div><h4 class="text-sm font-bold text-gray-900">' + escapeHtml(lista.nombreLista) + '</h4><p class="text-[11px] text-gray-500">' + escapeHtml(lista.fechaGuardado) + ' · ' + novias.length + ' novias</p></div>' +
+          '<div class="flex flex-wrap gap-2"><button type="button" onclick="cargarListaGuardadaEnTabla(\'' + lista.id + '\')" class="px-3 py-1.5 text-xs font-semibold text-white bg-gray-900 rounded-xl cursor-pointer">Cargar en lista</button><button type="button" onclick="eliminarListaGuardada(\'' + lista.id + '\')" class="px-2.5 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-xl cursor-pointer">Eliminar</button></div></div></div>';
+      }).join('');
+    }
+
+    function cargarListaGuardadaEnTabla(id) {
+      const l = listasGuardadas.find(x => x.id === id); if (!l) return;
+      document.getElementById('consultarListasModal').classList.add('hidden');
+      document.getElementById('consultarListasModal').classList.remove('flex');
+      abrirModalConfirmacion('Cargar lista guardada', '¿Deseas cargar "' + l.nombreLista + '" en la lista principal?', () => {
+        clientas = JSON.parse(JSON.stringify(l.novias));
+        guardarClientas(); renderizarLista(); mostrarToast('Lista cargada');
+      });
+    }
+
+    function eliminarListaGuardada(id) {
+      const l = listasGuardadas.find(x => x.id === id); if (!l) return;
+      document.getElementById('consultarListasModal').classList.add('hidden');
+      document.getElementById('consultarListasModal').classList.remove('flex');
+      abrirModalConfirmacion('Eliminar lista guardada', '¿Deseas eliminar "' + l.nombreLista + '"?', () => {
+        listasGuardadas = listasGuardadas.filter(x => x.id !== id);
+        persistirListasGuardadas(); mostrarToast('Lista eliminada');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      cargarDatosIniciales();
+
+      // Acceso de administrador
+      try { isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1'; } catch (e) { isAdmin = false; }
+      aplicarEstadoAdmin();
+      document.getElementById('btnAdminAccess').addEventListener('click', () => {
+        if (isAdmin) {
+          abrirModalConfirmacion('Cerrar sesión de administrador', '¿Deseas salir del modo administrador? Las herramientas ocultas se bloquearán de nuevo.', salirAdmin);
+        } else {
+          abrirAdminLogin();
+        }
+      });
+      document.getElementById('confirmarAdminLoginBtn').addEventListener('click', intentarLoginAdmin);
+      document.getElementById('cancelarAdminLoginBtn').addEventListener('click', cerrarAdminLogin);
+      document.getElementById('cerrarAdminLoginBtn').addEventListener('click', cerrarAdminLogin);
+      document.getElementById('inputAdminPassword').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); intentarLoginAdmin(); } });
+
+      renderizarPagosForm(true);
+      renderizarChicasLindasForm();
+      actualizarPerfilSuperior();
+      renderizarLista();
+
+      const abrirFotoNovia = () => document.getElementById('inputFotoPerfilNovia').click();
+      document.getElementById('btnSubirFotoNovia').addEventListener('click', abrirFotoNovia);
+      document.getElementById('btnCamaraBadge').addEventListener('click', abrirFotoNovia);
+      document.getElementById('btnAccionSubirFoto').addEventListener('click', abrirFotoNovia);
+      document.getElementById('btnQuitarFotoNovia').addEventListener('click', () => { activeFotoPerfil = ''; actualizarPerfilSuperior(); });
+      document.getElementById('inputFotoPerfilNovia').addEventListener('change', async (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        try { activeFotoPerfil = await comprimirImagenPerfil(f); actualizarPerfilSuperior(); mostrarToast('Foto de perfil cargada'); }
+        catch { mostrarToast('No se pudo procesar la foto'); }
+        e.target.value = '';
+      });
+
+      document.getElementById('btnNuevoPerfil').addEventListener('click', () => { reiniciarPerfilYFormulario(); mostrarToast('Nuevo perfil listo'); });
+      document.getElementById('btnCancelarEdicionForm').addEventListener('click', reiniciarPerfilYFormulario);
+      document.getElementById('btnToggleForm').addEventListener('click', (e) => {
+        const f = document.getElementById('clienteForm');
+        const hidden = f.classList.toggle('hidden');
+        e.currentTarget.textContent = hidden ? 'Mostrar formulario' : 'Minimizar formulario';
+      });
+      document.getElementById('btnToggleHerramientas').addEventListener('click', (e) => {
+        const p = document.getElementById('herramientasOcultasPanel');
+        const hidden = p.classList.toggle('hidden');
+        e.currentTarget.textContent = hidden ? 'Mostrar oculto' : 'Ocultar';
+      });
+
+      ['inputNombreCliente', 'inputNumeroContrato', 'inputPaqueteContratado', 'inputTotalPaquete', 'inputApartado'].forEach(id => {
+        document.getElementById(id).addEventListener('input', actualizarResumenForm);
+        document.getElementById(id).addEventListener('change', actualizarResumenForm);
+      });
+      document.getElementById('inputDomicilioEvento').addEventListener('input', (e) => {
+        document.getElementById('linkMapsFormulario').href = construirUrlGoogleMaps(e.target.value);
+      });
+
+      document.getElementById('btnAgregarPagoForm').addEventListener('click', () => { slotsPagoForm++; renderizarPagosForm(); });
+      document.getElementById('inputCantidadChicasLindas').addEventListener('change', (e) => {
+        const cant = Math.max(0, Math.min(50, parseInt(e.target.value, 10) || 0));
+        while (formChicasLindas.length < cant) formChicasLindas.push({ nombre: 'Chica Linda #' + (formChicasLindas.length + 1), costo: 0, apartado: 0, fechaPago: '', pagosParciales: [{ monto: 0, fecha: '', formaPago: 'Efectivo' }] });
+        if (cant < formChicasLindas.length) formChicasLindas = formChicasLindas.slice(0, cant);
+        renderizarChicasLindasForm();
+      });
+      document.getElementById('btnAgregarChicaLindaForm').addEventListener('click', () => {
+        formChicasLindas.push({ nombre: 'Chica Linda #' + (formChicasLindas.length + 1), costo: 0, apartado: 0, fechaPago: '', pagosParciales: [{ monto: 0, fecha: '', formaPago: 'Efectivo' }] });
+        renderizarChicasLindasForm();
+      });
+
+      document.getElementById('clienteForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pagosP = Array.from(document.querySelectorAll('.pago-form-item')).map(el => ({
+          monto: parseFloat(el.querySelector('.pago-form-monto').value) || 0,
+          fecha: el.querySelector('.pago-form-fecha').value || '',
+          formaPago: el.querySelector('.pago-form-forma').value || 'Efectivo'
+        })).filter(p => p.monto > 0 || p.fecha !== '');
+
+        const registro = {
+          id: editingId || ('cli-' + Date.now()),
+          nombre: document.getElementById('inputNombreCliente').value.trim(),
+          fotoPerfil: activeFotoPerfil,
+          expoContrato: document.getElementById('inputExpoContrato').value,
+          numeroContrato: document.getElementById('inputNumeroContrato').value.trim(),
+          telefono: document.getElementById('inputTelefono').value.trim(),
+          paquete: document.getElementById('inputPaqueteContratado').value,
+          totalPaquete: parseFloat(document.getElementById('inputTotalPaquete').value) || 0,
+          apartado: parseFloat(document.getElementById('inputApartado').value) || 0,
+          fechaEvento: document.getElementById('inputFechaEvento').value,
+          domicilioEvento: document.getElementById('inputDomicilioEvento').value.trim(),
+          citaPruebaMyP: document.getElementById('inputCitaPruebaMyP').value,
+          citaFacial: document.getElementById('inputCitaFacial').value,
+          maquillista: document.getElementById('inputMaquillista').value.trim(),
+          estilista: document.getElementById('inputEstilista').value.trim(),
+          comentarios: document.getElementById('inputComentarios').value.trim(),
+          pagosParciales: pagosP.length ? pagosP : [{ monto: 0, fecha: '', formaPago: 'Efectivo' }],
+          chicasLindas: JSON.parse(JSON.stringify(formChicasLindas))
+        };
+
+        if (editingId) {
+          clientas = clientas.map(c => c.id === editingId ? registro : c);
+          mostrarToast('Cambios guardados en el perfil');
+        } else {
+          clientas.unshift(registro);
+          mostrarToast('Novia agregada — nuevo perfil listo');
+        }
+        guardarClientas();
+        renderizarLista();
+        reiniciarPerfilYFormulario();
+      });
+
+      document.getElementById('btnVistaTarjetas').addEventListener('click', () => { vistaActual = 'tarjetas'; renderizarLista(); });
+      document.getElementById('btnVistaTabla').addEventListener('click', () => { vistaActual = 'tabla'; renderizarLista(); });
+
+      ['filterBusqueda', 'filterPaquete', 'filterExpo', 'filterSaldo', 'filterOrden'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderizarLista);
+        document.getElementById(id).addEventListener('change', renderizarLista);
+      });
+      document.getElementById('btnClearFilters').addEventListener('click', () => {
+        document.getElementById('filterBusqueda').value = '';
+        document.getElementById('filterPaquete').value = 'ALL';
+        document.getElementById('filterExpo').value = 'ALL';
+        document.getElementById('filterSaldo').value = 'ALL';
+        document.getElementById('filterOrden').value = 'recientes';
+        renderizarLista();
+      });
+
+      document.getElementById('btnGuardarListaNovias').addEventListener('click', abrirModalGuardarLista);
+      document.getElementById('btnGuardarListaDesdeTabla').addEventListener('click', abrirModalGuardarLista);
+      document.getElementById('cerrarGuardarListaBtn').addEventListener('click', cerrarModalGuardarLista);
+      document.getElementById('cancelarGuardarListaBtn').addEventListener('click', cerrarModalGuardarLista);
+      document.getElementById('confirmarGuardarListaBtn').addEventListener('click', ejecutarGuardarListaNovias);
+
+      document.getElementById('btnConsultarListaNovias').addEventListener('click', () => {
+        renderizarListasGuardadas();
+        const m = document.getElementById('consultarListasModal'); m.classList.remove('hidden'); m.classList.add('flex');
+      });
+      document.getElementById('cerrarConsultarListasBtn').addEventListener('click', () => { const m = document.getElementById('consultarListasModal'); m.classList.add('hidden'); m.classList.remove('flex'); });
+      document.getElementById('cerrarConsultarListasFooterBtn').addEventListener('click', () => { const m = document.getElementById('consultarListasModal'); m.classList.add('hidden'); m.classList.remove('flex'); });
+      document.getElementById('buscarEnListasGuardadas').addEventListener('input', renderizarListasGuardadas);
+
+      document.getElementById('btnDescargarCopiaHtml').addEventListener('click', descargarCopiaHtmlConDatos);
+      document.getElementById('btnExportCSV').addEventListener('click', () => exportarCSV());
+      document.getElementById('btnExportJSON').addEventListener('click', () => {
+        descargarArchivo(JSON.stringify({ app: 'BACH Studio', exportedAt: new Date().toISOString(), clientas, listasGuardadas }, null, 2), 'BACH_Studio_Respaldo_' + hoyISO() + '.json', 'application/json');
+        mostrarToast('Respaldo JSON descargado');
+      });
+      document.getElementById('btnImportJSON').addEventListener('click', () => document.getElementById('inputImportJSON').click());
+      document.getElementById('inputImportJSON').addEventListener('change', (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const parsed = JSON.parse(String(r.result || '{}'));
+            if (Array.isArray(parsed.clientas)) {
+              clientas = parsed.clientas;
+              if (Array.isArray(parsed.listasGuardadas)) { listasGuardadas = parsed.listasGuardadas; persistirListasGuardadas(); }
+              guardarClientas(); renderizarLista(); mostrarToast('Respaldo restaurado');
+            } else { mostrarToast('Archivo JSON inválido'); }
+          } catch { mostrarToast('No se pudo leer el respaldo JSON'); }
+        };
+        r.readAsText(f); e.target.value = '';
+      });
+
+      document.getElementById('btnLoadDemo').addEventListener('click', () => {
+        abrirModalConfirmacion('Cargar ejemplo', 'Se agregarán contratos de ejemplo a tu lista.', () => {
+          const copias = JSON.parse(JSON.stringify(INITIAL_DATA_CLIENTAS)).map((d, i) => ({ ...d, id: 'demo-' + Date.now() + '-' + i }));
+          clientas = [...copias, ...clientas]; guardarClientas(); renderizarLista(); mostrarToast('Ejemplos cargados');
+        });
+      });
+
+      document.getElementById('btnClearAll').addEventListener('click', () => {
+        abrirModalConfirmacion('Limpiar todos los contratos', '¿Seguro que deseas borrar todos los registros?', () => {
+          clientas = []; guardarClientas(); renderizarLista(); reiniciarPerfilYFormulario(); mostrarToast('Lista limpiada');
+        });
+      });
+
+      document.getElementById('modalCancelBtn').addEventListener('click', cerrarModalConfirmacion);
+      document.getElementById('modalConfirmBtn').addEventListener('click', () => { if (typeof confirmCallback === 'function') confirmCallback(); cerrarModalConfirmacion(); });
+    });
+  </script>
+</body>
+</html>
