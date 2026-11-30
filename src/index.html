@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light" />
+<title>Calendario Laboral 7×7 · Rol e incidencias</title>
+<style>
+  :root {
+    --bg: #f6f7fa;
+    --surface: #ffffff;
+    --surface-alt: #f9fafc;
+    --border: #e7eaf1;
+    --border-strong: #d8dde7;
+    --text: #2c3542;
+    --muted: #5d6a7c;
+    --subtle: #8a95a6;
+    --brand: #5a7596;
+    --brand-hover: #4d6684;
+    --brand-soft: #eef2f7;
+    --shadow: 0 1px 2px rgba(44, 53, 66, 0.05);
+
+    --morning-bg: #e9f1fa;  --morning-ink: #2f5a85;  --morning-line: #d3e2f2;
+    --evening-bg: #eceaf7;  --evening-ink: #514d84;  --evening-line: #dcd8ef;
+    --dl-bg: #eaf3ec;       --dl-ink: #3f6b52;       --dl-line: #d6e8db;
+    --off-bg: #ffffff;
+
+    --vac-bg: #fbf0dc;   --vac-ink: #7d5a1f;
+    --per-bg: #e9f3ec;   --per-ink: #3c684f;
+    --sus-bg: #f7ece6;   --sus-ink: #85503a;
+    --ill-bg: #f5eaf2;   --ill-ink: #76486a;
+    --abs-bg: #f9e9e9;   --abs-ink: #874343;
+    --xoff-bg: #eef1f5;  --xoff-ink: #4f6072;
+    --adj-ink: #6b6047;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .muted { color: var(--subtle); }
+  .hidden { display: none !important; }
+
+  /* Barra superior */
+  header.topbar { background: var(--surface); border-bottom: 1px solid var(--border); }
+  .topbar-inner {
+    max-width: 1360px; margin: 0 auto; padding: 0 24px; height: 64px;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  }
+  .brand { font-weight: 700; font-size: 17px; letter-spacing: -0.01em; white-space: nowrap; }
+  .brand small { display: block; font-size: 10px; font-weight: 500; color: var(--subtle); letter-spacing: 0.06em; text-transform: uppercase; }
+  nav.tabs { display: flex; align-items: center; gap: 18px; overflow-x: auto; }
+  nav.tabs button {
+    background: none; border: none; border-bottom: 2px solid transparent;
+    padding: 8px 2px; font-size: 13.5px; font-weight: 500; color: var(--muted);
+    cursor: pointer; white-space: nowrap; transition: color 0.15s, border-color 0.15s;
+  }
+  nav.tabs button:hover { color: var(--text); }
+  nav.tabs button.active { color: var(--brand); border-bottom-color: var(--brand); font-weight: 600; }
+  .top-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .save-status { font-size: 11px; color: var(--subtle); white-space: nowrap; }
+  .save-status.is-saved { color: #4c7a5e; }
+  .btn-primary {
+    padding: 8px 14px; font-size: 12px; font-weight: 600; color: #fff;
+    background: var(--brand); border: 1px solid var(--brand); border-radius: 8px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+  .btn-ctrl, select.ctrl {
+    padding: 6px 12px; font-size: 12px; font-weight: 500; border: 1px solid var(--border-strong);
+    border-radius: 8px; background: #fff; color: var(--text); cursor: pointer; white-space: nowrap;
+  }
+  .btn-ctrl:hover { background: var(--surface-alt); }
+  .btn-soft {
+    padding: 6px 12px; font-size: 12px; font-weight: 500; border: 1px solid transparent;
+    border-radius: 8px; background: var(--brand-soft); color: var(--muted); cursor: pointer; white-space: nowrap;
+  }
+  .btn-soft:hover { background: #e5eaf2; }
+  .btn-danger {
+    padding: 7px 12px; font-size: 12px; font-weight: 600; color: #8b4747;
+    background: #fbf0f0; border: 1px solid #f0dcdc; border-radius: 8px; cursor: pointer;
+  }
+  .btn-danger:hover { background: #f7e6e6; }
+  .link-btn, .link-danger {
+    border: none; background: none; padding: 0; font-size: 12px; font-weight: 600;
+    color: var(--brand); cursor: pointer;
+  }
+  .link-danger { color: #9a5050; }
+
+  main.container {
+    max-width: 1360px; margin: 0 auto; padding: 22px 24px 40px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+
+  /* Barra de herramientas */
+  .toolbar { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .toolbar-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+  .title-block h1 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+  .title-block p { margin: 3px 0 0; font-size: 12px; color: var(--subtle); }
+  .period-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .date-stepper { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; background: #fff; }
+  .date-stepper button { border: none; background: #fff; padding: 6px 10px; cursor: pointer; font-size: 12px; color: var(--muted); }
+  .date-stepper button:hover { background: var(--brand-soft); }
+  .date-stepper select {
+    border: none; border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+    padding: 6px 8px; font-size: 12px; font-weight: 600; background: #fff; cursor: pointer;
+  }
+  .date-stepper select.year-sel { border-left: none; }
+  .toolbar-bottom {
+    padding-top: 12px; border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px;
+  }
+  .legend { display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; color: var(--muted); }
+  .legend-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid var(--border-strong); }
+  .sw-evening { background: var(--evening-bg); border-color: var(--evening-line); }
+  .sw-morning { background: var(--morning-bg); border-color: var(--morning-line); }
+  .sw-dl { background: var(--dl-bg); border-color: var(--dl-line); }
+  .sw-off { background: #fff; }
+  .sw-lv-vacation { background: var(--vac-bg); border-color: #eeddb8; }
+  .sw-lv-permit { background: var(--per-bg); border-color: #d3e6d8; }
+  .sw-lv-suspension { background: var(--sus-bg); border-color: #ead6c9; }
+  .sw-lv-illness { background: var(--ill-bg); border-color: #e6d2df; }
+  .sw-lv-absence { background: var(--abs-bg); border-color: #eed3d3; }
+  .sw-lv-extra_off { background: var(--xoff-bg); border-color: #dbe1e8; }
+  .export-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .sel-toggle {
+    background: none; border: none; padding: 4px 6px; font-size: 12px; font-weight: 600;
+    color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  }
+
+  /* KPIs */
+  .kpi-strip {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow);
+  }
+  .kpi-item { padding: 12px 16px; border-right: 1px solid var(--border); }
+  .kpi-item:last-child { border-right: none; }
+  .kpi-label { font-size: 11px; font-weight: 500; color: var(--subtle); }
+  .kpi-value { font-size: 17px; font-weight: 700; margin-top: 2px; }
+  .kpi-value small { font-size: 11px; font-weight: 500; color: var(--subtle); }
+
+  /* Calendario */
+  .cal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .cal-grid.single { grid-template-columns: 1fr; max-width: 760px; margin: 0 auto; width: 100%; }
+  .month-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+  .month-card.selected { border-color: #b9c8db; box-shadow: 0 0 0 1px rgba(90, 117, 150, 0.15); }
+  .month-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 16px; background: var(--surface-alt); border-bottom: 1px solid var(--border);
+  }
+  .month-title-wrap { display: flex; align-items: center; gap: 10px; }
+  .chk-btn {
+    width: 19px; height: 19px; border-radius: 4px; border: 1px solid var(--border-strong);
+    background: #fff; color: transparent; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; cursor: pointer; padding: 0;
+  }
+  .chk-btn.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .month-title { font-size: 15px; font-weight: 700; margin: 0; }
+  .month-meta { font-size: 11.5px; color: var(--subtle); }
+  table.cal-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  table.cal-table th {
+    padding: 7px 4px; font-size: 10.5px; font-weight: 600; color: var(--subtle);
+    border-bottom: 1px solid var(--border); background: #fff; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  table.cal-table td { padding: 0; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  table.cal-table td:last-child { border-right: none; }
+  table.cal-table tr:last-child td { border-bottom: none; }
+  .empty-cell { height: 58px; background: #fbfcfe; }
+  .day-btn {
+    width: 100%; height: 58px; border: none; padding: 4px 2px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; position: relative; cursor: pointer; background: #fff; color: var(--text);
+  }
+  .day-btn:hover { filter: brightness(0.97); }
+  .day-btn.evening { background: var(--evening-bg); color: var(--evening-ink); }
+  .day-btn.morning { background: var(--morning-bg); color: var(--morning-ink); }
+  .day-btn.dl { background: var(--dl-bg); color: var(--dl-ink); }
+  .day-btn.lv-vacation { background: var(--vac-bg); color: var(--vac-ink); }
+  .day-btn.lv-permit { background: var(--per-bg); color: var(--per-ink); }
+  .day-btn.lv-suspension { background: var(--sus-bg); color: var(--sus-ink); }
+  .day-btn.lv-illness { background: var(--ill-bg); color: var(--ill-ink); }
+  .day-btn.lv-absence { background: var(--abs-bg); color: var(--abs-ink); }
+  .day-btn.lv-extra_off { background: var(--xoff-bg); color: var(--xoff-ink); }
+  .day-num { font-size: 14px; font-weight: 700; line-height: 1; }
+  .day-sub { font-size: 9.5px; font-weight: 500; margin-top: 4px; line-height: 1.1; opacity: 0.92; text-align: center; }
+  .note-mark { position: absolute; top: 3px; right: 5px; font-size: 10px; opacity: 0.8; }
+  .adj-mark { position: absolute; top: 4px; left: 6px; font-size: 8px; color: var(--adj-ink); opacity: 0.9; }
+  .month-footer {
+    padding: 9px 16px; background: var(--surface-alt); border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted);
+  }
+
+  /* Tablas */
+  .section-head {
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .section-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
+  .section-head p { margin: 2px 0 0; font-size: 12px; color: var(--subtle); }
+  .table-wrap { overflow-x: auto; }
+  table.data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+  table.data-table th {
+    padding: 10px 14px; font-size: 10.5px; font-weight: 600; color: var(--subtle); background: var(--surface-alt);
+    border-bottom: 1px solid var(--border); white-space: nowrap; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  table.data-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  table.data-table tr.total-row { background: var(--surface-alt); font-weight: 700; }
+  table.data-table tr.clickable:hover { background: var(--surface-alt); cursor: pointer; }
+  .text-right { text-align: right; }
+  .empty-state { padding: 34px 20px; text-align: center; color: var(--subtle); font-size: 13px; }
+
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--brand-soft); border-radius: 8px; }
+  .filter-bar button {
+    border: none; background: transparent; padding: 6px 11px; border-radius: 6px;
+    font-size: 11.5px; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap;
+  }
+  .filter-bar button.active { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+  .search-input {
+    padding: 7px 12px; font-size: 12px; border: 1px solid var(--border-strong);
+    border-radius: 8px; min-width: 220px; background: #fff;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; border: 1px solid var(--border); background: var(--surface-alt); color: var(--muted);
+    white-space: nowrap;
+  }
+  .chip .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .tag {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
+    border: 1px solid transparent;
+  }
+  .tag-vacation { background: var(--vac-bg); color: var(--vac-ink); }
+  .tag-permit { background: var(--per-bg); color: var(--per-ink); }
+  .tag-suspension { background: var(--sus-bg); color: var(--sus-ink); }
+  .tag-illness { background: var(--ill-bg); color: var(--ill-ink); }
+  .tag-absence { background: var(--abs-bg); color: var(--abs-ink); }
+  .tag-extra_off { background: var(--xoff-bg); color: var(--xoff-ink); }
+  .tag-shift_change { background: #eaeff4; color: #4a5d72; }
+  .tag-early_leave { background: #f1f4e6; color: #5e6d38; }
+  .tag-late_arrival { background: #f2efe6; color: #6b6047; }
+
+  /* Formularios */
+  .card-pad { padding: 22px; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label, .field-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 8px 11px; font-size: 13px; border: 1px solid var(--border-strong);
+    border-radius: 8px; background: #fff;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: 2px solid #d7e1ee; outline-offset: 1px; border-color: #b9c8db;
+  }
+  .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .inc-form {
+    padding: 18px 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px; align-items: end;
+  }
+  .inc-form .form-group { margin-bottom: 0; }
+  .form-actions { display: flex; gap: 8px; }
+
+  /* Reglas */
+  .rules-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 20px; align-items: start; }
+  .right-stack { display: flex; flex-direction: column; gap: 18px; }
+  .rule-list { border: 1px solid var(--border); border-radius: 8px; margin: 16px 0; }
+  .rule-item {
+    padding: 11px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center;
+    justify-content: space-between; gap: 16px; font-size: 12px;
+  }
+  .rule-item:last-child { border-bottom: none; }
+  .rule-tag { padding: 4px 10px; border-radius: 4px; font-weight: 600; white-space: nowrap; font-size: 11px; }
+  .cycle-matrix { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 11px; margin-top: 8px; }
+  .cycle-cell { padding: 6px 2px; border-radius: 4px; }
+  .data-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .note-box { font-size: 11.5px; color: var(--subtle); line-height: 1.5; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+  /* Modal y visor */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(44, 53, 66, 0.38); display: none;
+    align-items: center; justify-content: center; padding: 16px; z-index: 60;
+  }
+  .modal-box {
+    background: #fff; border: 1px solid var(--border); border-radius: 12px; width: 100%;
+    max-width: 460px; max-height: calc(100vh - 32px); overflow: auto; box-shadow: 0 18px 40px -12px rgba(44, 53, 66, 0.25);
+  }
+  .modal-head {
+    padding: 14px 20px; background: var(--surface-alt); border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  }
+  .modal-title { font-weight: 700; font-size: 14.5px; }
+  .modal-meta { font-size: 11px; color: var(--subtle); margin-top: 2px; }
+  .icon-btn { border: none; background: none; font-size: 20px; line-height: 1; cursor: pointer; color: var(--subtle); padding: 0 2px; }
+  .modal-body { padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .context-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 12px; color: var(--muted); }
+  .choice-list { display: flex; flex-direction: column; gap: 6px; }
+  .choice-btn {
+    width: 100%; text-align: left; padding: 8px 12px; font-size: 12px; border: 1px solid var(--border);
+    border-radius: 8px; background: #fff; cursor: pointer; color: var(--muted);
+  }
+  .choice-btn:hover { background: var(--surface-alt); }
+  .choice-btn.active { font-weight: 600; border-color: #b9c8db; background: var(--brand-soft); color: #3c5675; }
+  .modal-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .foot-actions { display: flex; gap: 8px; }
+  .modal-docs { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--subtle); background: var(--surface-alt); border: 1px dashed var(--border-strong); border-radius: 8px; padding: 8px 12px; }
+
+  .lightbox-box { background: #fff; border-radius: 12px; max-width: 900px; width: 100%; max-height: calc(100vh - 32px); overflow: auto; }
+  .lightbox-box img { display: block; width: 100%; height: auto; background: var(--surface-alt); }
+  .lightbox-foot { padding: 12px 18px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+  .lightbox-foot strong { color: var(--text); }
+
+  /* Formatos */
+  .upload-grid { padding: 16px 20px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .upload-zone {
+    margin: 14px 20px 20px; padding: 18px; border: 1.5px dashed var(--border-strong); border-radius: 10px;
+    background: var(--surface-alt); display: flex; align-items: center; gap: 14px; cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .upload-zone:hover, .upload-zone.drag { background: var(--brand-soft); border-color: #b9c8db; }
+  .upload-icon { font-size: 22px; }
+  .upload-zone strong { display: block; font-size: 13px; }
+  .upload-hint { font-size: 11.5px; color: var(--subtle); }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; padding: 18px 20px 22px; }
+  .doc-card { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+  .doc-thumb { border: none; padding: 0; background: var(--surface-alt); cursor: zoom-in; display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; }
+  .doc-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .doc-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .doc-type { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--subtle); }
+  .doc-body h3 { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.3; word-break: break-word; }
+  .doc-meta { font-size: 10.5px; color: var(--subtle); }
+  .doc-body p { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
+  .doc-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; flex-wrap: wrap; }
+  .doc-actions button { border: none; background: none; padding: 0; font-size: 11.5px; font-weight: 600; color: var(--brand); cursor: pointer; }
+  .doc-actions button.danger { color: #9a5050; }
+
+  /* Aviso */
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: #3a4352; color: #fff; padding: 10px 16px;
+    border-radius: 8px; font-size: 12px; font-weight: 500; display: none; z-index: 90;
+    box-shadow: 0 10px 20px -6px rgba(44, 53, 66, 0.35); max-width: 340px;
+  }
+
+  @media (max-width: 1080px) {
+    .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kpi-item:nth-child(3n) { border-right: none; }
+    .kpi-item { border-bottom: 1px solid var(--border); }
+  }
+  @media (max-width: 960px) {
+    .cal-grid, .rules-grid { grid-template-columns: 1fr; }
+    .topbar-inner { height: auto; padding: 12px 16px; flex-wrap: wrap; gap: 10px; }
+    main.container { padding: 16px; }
+    .legend { display: none; }
+  }
+  @media (max-width: 640px) {
+    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi-item:nth-child(3n) { border-right: 1px solid var(--border); }
+    .kpi-item:nth-child(2n) { border-right: none; }
+    .form-2col { grid-template-columns: 1fr; }
+  }
+  @media print {
+    .no-print, .toast { display: none !important; }
+    body { background: #fff; }
+    main.container { padding: 0; }
+    .month-card { break-inside: avoid; page-break-inside: avoid; }
+    .panel { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar no-print">
+  <div class="topbar-inner">
+    <div class="brand">Turnos 7×7<small>Rol · incidencias · formatos</small></div>
+    <nav class="tabs" aria-label="Vistas principales">
+      <button type="button" data-tab="calendar" class="active" onclick="switchTab('calendar')">Calendario</button>
+      <button type="button" data-tab="fortnights" onclick="switchTab('fortnights')">Quincenas</button>
+      <button type="button" data-tab="daily" onclick="switchTab('daily')">Lista diaria</button>
+      <button type="button" data-tab="incidents" onclick="switchTab('incidents')">Incidencias</button>
+      <button type="button" data-tab="formats" onclick="switchTab('formats')">Formatos</button>
+      <button type="button" data-tab="rules" onclick="switchTab('rules')">Esquema y ajustes</button>
+    </nav>
+    <div class="top-actions">
+      <span class="save-status" id="saveStatus">Guardado automático</span>
+      <button type="button" class="btn-primary" onclick="savePortableCopy()">Guardar copia .html</button>
+      <button type="button" class="btn-ctrl" onclick="window.print()">PDF</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="panel toolbar no-print">
+    <div class="toolbar-top">
+      <div class="title-block">
+        <h1 id="hdrTitle"></h1>
+        <p id="hdrSubtitle"></p>
+      </div>
+      <div class="period-controls">
+        <div class="date-stepper">
+          <button type="button" onclick="shiftMonth(-1)" title="Mes anterior">◀</button>
+          <select id="startMonth" aria-label="Mes inicial"></select>
+          <select id="startYear" class="year-sel mono" aria-label="Año inicial"></select>
+          <button type="button" onclick="shiftMonth(1)" title="Mes siguiente">▶</button>
+        </div>
+        <select id="monthCount" class="ctrl" aria-label="Cantidad de meses">
+          <option value="1">1 mes</option>
+          <option value="2">2 meses</option>
+          <option value="4">4 meses (Cuatrimestre)</option>
+          <option value="6">6 meses (Semestre)</option>
+          <option value="12">12 meses (Año completo)</option>
+        </select>
+        <button type="button" class="btn-soft" onclick="presetReference()">Dic 2026 – Mar 2027</button>
+        <button type="button" class="btn-soft" onclick="presetCurrentYear()">Año actual</button>
+      </div>
+    </div>
+
+    <div class="toolbar-bottom">
+      <div class="legend" id="legendBar"></div>
+      <div class="export-bar">
+        <button type="button" class="sel-toggle" onclick="toggleSelectAll()">
+          <span id="selCheckIcon">☑</span>
+          <span id="selCountLabel">4 meses</span>
+        </button>
+        <button type="button" class="btn-ctrl" onclick="downloadExcelHtml()">Excel (.xls)</button>
+        <button type="button" class="btn-ctrl" onclick="downloadCsv()">CSV</button>
+        <button type="button" class="btn-ctrl" onclick="copyExcel()">Copiar Excel</button>
+        <button type="button" class="btn-ctrl" onclick="downloadPng()">Imagen PNG</button>
+        <button type="button" class="btn-ctrl" onclick="copyPng()">Copiar imagen</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="kpi-strip" id="kpiStrip"></section>
+  <div id="viewRoot"></div>
+</main>
+
+<!-- Editor de día -->
+<div id="modalBg" class="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <div id="modalTitle" class="modal-title"></div>
+        <div id="modalMeta" class="modal-meta mono"></div>
+      </div>
+      <button type="button" class="icon-btn" onclick="closeModal()" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="modalContext" class="context-box"></div>
+      <div>
+        <div class="field-label">Turno</div>
+        <div id="shiftChoices" class="choice-list"></div>
+      </div>
+      <div class="form-group">
+        <label for="editLeave">Incidencia</label>
+        <select id="editLeave" onchange="onLeaveChange()"></select>
+      </div>
+      <div class="form-group hidden" id="leaveTimeWrap">
+        <label for="editLeaveTime" id="leaveTimeLabel">Hora</label>
+        <input id="editLeaveTime" class="mono" type="time" />
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label for="editNote">Nota u observación</label>
+        <input id="editNote" type="text" placeholder="Ej. permuta con compañero, folio del formato..." />
+      </div>
+      <div id="modalDocs" class="modal-docs"></div>
+      <div class="modal-foot">
+        <button type="button" class="link-danger" onclick="resetSingleDay()">Restaurar día</button>
+        <div class="foot-actions">
+          <button type="button" class="btn-ctrl" onclick="closeModal()">Cancelar</button>
+          <button type="button" class="btn-primary" onclick="saveDayEdit()">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Visor de formatos -->
+<div id="lightbox" class="modal-bg" onclick="if(event.target===this)closeLightbox()">
+  <div class="lightbox-box">
+    <div class="modal-head">
+      <div>
+        <div id="lightboxTitle" class="modal-title"></div>
+        <div id="lightboxMeta" class="modal-meta mono"></div>
+      </div>
+      <button type="button" class="icon-btn" onclick="closeLightbox()" aria-label="Cerrar">×</button>
+    </div>
+    <img id="lightboxImg" alt="Formato adjunto" />
+    <div class="lightbox-foot" id="lightboxNote"></div>
+  </div>
+</div>
+
+<input id="docFiles" type="file" accept="image/*" multiple hidden />
+<input id="restoreInput" type="file" accept="application/json,.json" hidden />
+<div id="toast" class="toast"></div>
+
+<script type="application/json" id="embeddedState">
+{"config":{"anchorDate":"2026-12-15","morningStart":"07:00","morningEnd":"19:00","eveningStart":"19:00","eveningEnd":"07:00","workerName":"Rol Operativo 7×7","roleTitle":"Calendario Laboral"},"overrides":{},"documents":[],"view":{"year":2026,"month":11,"count":4,"selected":["2026-12","2027-01","2027-02","2027-03"]}}
+</script>
+
+<script>
+/* ============================================================
+   Calendario Laboral 7×7 — rol, incidencias y formatos
+   Archivo único. Los datos se guardan en el navegador y pueden
+   descargarse dentro de una copia .html autónoma.
+   ============================================================ */
+
+/* ---------- Catálogos ---------- */
+const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DAYS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const DAYS_S = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+
+const STORAGE_KEY = 'turnos_7x7_state_v3';
+const LEGACY_CFG_KEY = 'turnos_7x7_portable_cfg_v2';
+const LEGACY_OVR_KEY = 'turnos_7x7_portable_ovr_v2';
+
+const DEFAULT_CONFIG = {
+  anchorDate: '2026-12-15',
+  morningStart: '07:00',
+  morningEnd: '19:00',
+  eveningStart: '19:00',
+  eveningEnd: '07:00',
+  workerName: 'Rol Operativo 7×7',
+  roleTitle: 'Calendario Laboral'
+};
+
+const LEAVES = {
+  vacation:     { label: 'Vacaciones', short: 'Vac', kind: 'leave' },
+  permit:       { label: 'Permiso', short: 'Perm', kind: 'leave' },
+  suspension:   { label: 'Suspensión', short: 'Susp', kind: 'leave' },
+  illness:      { label: 'Enfermedad o discapacidad', short: 'Enf', kind: 'leave' },
+  absence:      { label: 'Falta', short: 'Falta', kind: 'leave' },
+  extra_off:    { label: 'Día libre adicional', short: 'Libre+', kind: 'leave' },
+  shift_change: { label: 'Cambio de turno', short: 'Cambio', kind: 'adjust' },
+  early_leave:  { label: 'Salida anticipada', short: 'Salida', kind: 'adjust' },
+  late_arrival: { label: 'Llegada tarde', short: 'Entrada', kind: 'adjust' }
+};
+const LEAVE_ORDER = Object.keys(LEAVES);
+
+const DOC_TYPES = {
+  vacation: 'Formato de vacaciones',
+  permit: 'Permiso especial',
+  illness: 'Incapacidad / enfermedad',
+  suspension: 'Suspensión',
+  other: 'Otro documento'
+};
+
+const CELL_PALETTE = {
+  evening: ['#eceaf7', '#514d84'],
+  morning: ['#e9f1fa', '#2f5a85'],
+  dl: ['#eaf3ec', '#3f6b52'],
+  '': ['#ffffff', '#2c3542'],
+  'lv-vacation': ['#fbf0dc', '#7d5a1f'],
+  'lv-permit': ['#e9f3ec', '#3c684f'],
+  'lv-suspension': ['#f7ece6', '#85503a'],
+  'lv-illness': ['#f5eaf2', '#76486a'],
+  'lv-absence': ['#f9e9e9', '#874343'],
+  'lv-extra_off': ['#eef1f5', '#4f6072']
+};
+
+/* ---------- Utilidades ---------- */
+function safeParse(text) {
+  try { return text ? JSON.parse(text) : {}; } catch { return {}; }
+}
+function esc(value) {
+  return String(value === undefined || value === null ? '' : value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function pad2(n) { return String(n).padStart(2, '0'); }
+function toUtcDays(y, m, d) { return Math.floor(Date.UTC(y, m, d) / 86400000); }
+function parseIso(s) {
+  const p = String(s || DEFAULT_CONFIG.anchorDate).split('-').map(Number);
+  return toUtcDays(p[0], (p[1] || 1) - 1, p[2] || 1);
+}
+function fmtKey(y, m) { return y + '-' + pad2(m + 1); }
+function isoOf(y, m, d) { return y + '-' + pad2(m + 1) + '-' + pad2(d); }
+function todayIso() { const n = new Date(); return isoOf(n.getFullYear(), n.getMonth(), n.getDate()); }
+function getIsoWeek(y, m, d) {
+  const dt = new Date(Date.UTC(y, m, d));
+  const dn = dt.getUTCDay() || 7;
+  dt.setUTCDate(dt.getUTCDate() + 4 - dn);
+  const ys = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+  return Math.ceil(((dt.getTime() - ys.getTime()) / 86400000 + 1) / 7);
+}
+function timeShort(t) {
+  if (!t) return '';
+  const parts = String(t).split(':').map(Number);
+  const h = parts[0] || 0, min = parts[1] || 0;
+  const suffix = h >= 12 ? 'pm' : 'am';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return min ? h12 + ':' + pad2(min) + suffix : h12 + suffix;
+}
+function fmtBytes(n) {
+  if (!n) return '—';
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return Math.round(n / 1024) + ' KB';
+  return (n / 1048576).toFixed(1) + ' MB';
+}
+function newId() {
+  return 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+/* ---------- Estado ---------- */
+const embeddedState = safeParse(document.getElementById('embeddedState').textContent);
+const storedState = safeParse(localStorage.getItem(STORAGE_KEY));
+const legacyCfg = safeParse(localStorage.getItem(LEGACY_CFG_KEY));
+const legacyOvr = safeParse(localStorage.getItem(LEGACY_OVR_KEY));
+
+const hasStored = Object.keys(storedState).length > 0;
+const baseState = hasStored ? storedState : (Object.keys(embeddedState).length ? embeddedState : {});
+
+let config = Object.assign({}, DEFAULT_CONFIG, baseState.config || {});
+let overrides = (baseState.overrides && typeof baseState.overrides === 'object') ? baseState.overrides : {};
+let documents = Array.isArray(baseState.documents) ? baseState.documents : [];
+
+if (!hasStored && !baseState.overrides && Object.keys(legacyOvr).length) {
+  overrides = migrateLegacyOverrides(legacyOvr);
+  if (Object.keys(legacyCfg).length) config = Object.assign({}, DEFAULT_CONFIG, legacyCfg);
+}
+
+const savedView = baseState.view || {};
+let viewYear = Number.isInteger(savedView.year) ? savedView.year : 2026;
+let viewMonth = Number.isInteger(savedView.month) ? savedView.month : 11;
+let viewCount = Number.isInteger(savedView.count) ? savedView.count : 4;
+let selectedKeys = Array.isArray(savedView.selected) && savedView.selected.length
+  ? savedView.selected.slice()
+  : ['2026-12', '2027-01', '2027-02', '2027-03'];
+
+let activeTab = 'calendar';
+let dailyFilter = 'all';
+let dailySearch = '';
+let incFilter = 'all';
+let incSearch = '';
+let docFilter = 'all';
+let docSearch = '';
+let docForm = { type: 'vacation', date: '', title: '', note: '' };
+let editingIso = null;
+let editingShift = 'auto';
+let clearArmed = false;
+
+function migrateLegacyOverrides(old) {
+  const out = {};
+  Object.keys(old).forEach(iso => {
+    const ov = old[iso] || {};
+    const next = {};
+    if (ov.shift === 'vacation') next.leave = 'vacation';
+    else if (ov.shift) next.shift = ov.shift;
+    if (ov.note) next.note = ov.note;
+    if (Object.keys(next).length) out[iso] = next;
+  });
+  return out;
+}
+
+function currentState() {
+  return {
+    config,
+    overrides,
+    documents,
+    view: { year: viewYear, month: viewMonth, count: viewCount, selected: selectedKeys.slice() }
+  };
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(currentState()));
+    flashSaved();
+    return true;
+  } catch (error) {
+    toast('No se pudo guardar: espacio insuficiente. Descarga una copia .html o elimina imágenes.');
+    return false;
+  }
+}
+
+function flashSaved() {
+  const el = document.getElementById('saveStatus');
+  if (!el) return;
+  el.textContent = 'Guardado ✓';
+  el.classList.add('is-saved');
+  clearTimeout(flashSaved.timer);
+  flashSaved.timer = setTimeout(() => {
+    el.textContent = 'Guardado automático';
+    el.classList.remove('is-saved');
+  }, 1800);
+}
+
+/* ---------- Rol de 56 días ---------- */
+function evalCycle(diff) {
+  const c = ((diff % 56) + 56) % 56;
+  if (c <= 12) { const w = c % 2 === 0; return { c, base: w ? 'morning' : 'off', block: w ? 1 : 0, idx: w ? c / 2 + 1 : 0, dl: false, fri: false }; }
+  if (c <= 25) { const w = c % 2 === 1; return { c, base: w ? 'evening' : 'off', block: w ? 2 : 0, idx: w ? (c - 13) / 2 + 1 : 0, dl: false, fri: false }; }
+  if (c === 26) return { c, base: 'off', block: 0, idx: 0, dl: false, fri: false };
+  if (c <= 39) { const w = c % 2 === 1; return { c, base: w ? 'morning' : 'off', block: w ? 3 : 0, idx: w ? (c - 27) / 2 + 1 : 0, dl: false, fri: false }; }
+  if (c <= 52) { const w = c % 2 === 0; return { c, base: w ? 'evening' : 'off', block: w ? 4 : 0, idx: w ? (c - 40) / 2 + 1 : 0, dl: false, fri: c === 52 }; }
+  return { c, base: 'off', block: 0, idx: 0, dl: true, fri: false };
+}
+
+function buildMonth(y, m) {
+  const anchorDays = parseIso(config.anchorDate);
+  const total = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  const days = [];
+
+  for (let d = 1; d <= total; d++) {
+    const iso = isoOf(y, m, d);
+    const dow = new Date(Date.UTC(y, m, d)).getUTCDay();
+    const ev = evalCycle(toUtcDays(y, m, d) - anchorDays);
+    const ov = overrides[iso] || {};
+    const shift = ov.shift || ev.base;
+    const leave = ov.leave && LEAVES[ov.leave] ? ov.leave : '';
+    const isLeave = !!leave && LEAVES[leave].kind === 'leave';
+    const eff = isLeave ? leave : shift;
+
+    days.push({
+      iso, y, m, d, dow, dayName: DAYS[dow],
+      q: d <= 15 ? 1 : 2,
+      isoWeek: getIsoWeek(y, m, d),
+      c: ev.c, base: ev.base, shift, leave, isLeave, eff,
+      block: ev.block, idx: ev.idx,
+      dl: ev.dl && eff === 'off',
+      fri: ev.fri && eff === 'evening',
+      overridden: !!leave || (!!ov.shift && ov.shift !== ev.base),
+      from: ov.from || '',
+      note: ov.note || ''
+    });
+  }
+
+  const weeks = [];
+  let row = Array(days[0].dow).fill(null);
+  days.forEach(day => {
+    row.push(day);
+    if (row.length === 7) { weeks.push(summarizeWeek(weeks.length + 1, row)); row = []; }
+  });
+  if (row.length) { while (row.length < 7) row.push(null); weeks.push(summarizeWeek(weeks.length + 1, row)); }
+
+  const totals = {
+    morning: 0, evening: 0, off: 0, worked: 0,
+    leaves: 0, leaveCounts: {}, adjustments: 0, longWeekends: 0
+  };
+  days.forEach(day => {
+    if (day.isLeave) {
+      totals.leaves++;
+      totals.leaveCounts[day.leave] = (totals.leaveCounts[day.leave] || 0) + 1;
+    } else if (day.eff === 'morning') totals.morning++;
+    else if (day.eff === 'evening') totals.evening++;
+    else totals.off++;
+    if (!day.isLeave && LEAVES[day.leave] && LEAVES[day.leave].kind === 'adjust') totals.adjustments++;
+    if (day.fri) totals.longWeekends++;
+  });
+  totals.worked = totals.morning + totals.evening;
+
+  const q1 = summarizeFortnight(1, '1–15 ' + MONTHS[m].slice(0, 3), days.filter(x => x.q === 1));
+  const q2 = summarizeFortnight(2, '16–' + total + ' ' + MONTHS[m].slice(0, 3), days.filter(x => x.q === 2));
+
+  return {
+    key: fmtKey(y, m), y, m, label: MONTHS[m] + ' ' + y,
+    days, weeks, fortnights: [q1, q2], totals
+  };
+}
+
+function summarizeWeek(idx, grid) {
+  const real = grid.filter(Boolean);
+  let m = 0, e = 0, o = 0;
+  real.forEach(x => { if (x.eff === 'morning') m++; else if (x.eff === 'evening') e++; else o++; });
+  const range = real[0].d === real[real.length - 1].d
+    ? 'Día ' + real[0].d
+    : 'Días ' + real[0].d + '–' + real[real.length - 1].d;
+  return { idx, isoWeek: real[0].isoWeek, range, m, e, o, worked: m + e, days: grid };
+}
+
+function summarizeFortnight(q, range, list) {
+  let m = 0, e = 0, o = 0, leaves = 0;
+  list.forEach(x => {
+    if (x.isLeave) leaves++;
+    else if (x.eff === 'morning') m++;
+    else if (x.eff === 'evening') e++;
+    else o++;
+  });
+  return { q, label: q + 'ª Quincena', range, m, e, o, leaves, worked: m + e };
+}
+
+/* ---------- Etiquetas ---------- */
+function shiftLabel(id) {
+  if (id === 'morning') return 'Mañana ' + config.morningStart;
+  if (id === 'evening') return 'Tarde ' + config.eveningStart;
+  if (id === 'off') return 'Libre';
+  if (LEAVES[id]) return LEAVES[id].label;
+  return 'Libre';
+}
+function baseLabel(cell) {
+  if (cell.base === 'evening') return 'Tarde (' + config.eveningStart + ')';
+  if (cell.base === 'morning') return 'Mañana (' + config.morningStart + ')';
+  return cell.dl ? 'Descanso largo (Sáb–Lun)' : 'Libre';
+}
+function cellVisual(cell) {
+  if (cell.isLeave) return { cls: 'lv-' + cell.leave, sub: LEAVES[cell.leave].short, adj: false };
+  const cls = cell.eff === 'evening' ? 'evening' : cell.eff === 'morning' ? 'morning' : cell.dl ? 'dl' : '';
+  let sub = cell.eff === 'evening' ? timeShort(config.eveningStart)
+    : cell.eff === 'morning' ? timeShort(config.morningStart)
+    : cell.dl ? 'Desc+' : '';
+  let adj = false;
+  if (cell.leave === 'shift_change') { sub = 'Cambio'; adj = true; }
+  else if (cell.leave === 'early_leave') { sub = 'Sale ' + (cell.from || '—'); adj = true; }
+  else if (cell.leave === 'late_arrival') { sub = 'Entra ' + (cell.from || '—'); adj = true; }
+  return { cls, sub, adj };
+}
+function cellColors(cell) {
+  const v = cellVisual(cell);
+  const pair = CELL_PALETTE[v.cls] || CELL_PALETTE[''];
+  return { bg: pair[0], fg: pair[1], sub: v.sub };
+}
+function cellTitle(cell) {
+  const parts = [cell.dayName + ' ' + cell.d + ' de ' + MONTHS[cell.m] + ' ' + cell.y];
+  parts.push('Rol: ' + baseLabel(cell));
+  if (cell.leave) parts.push(LEAVES[cell.leave].label + (cell.from ? ' · ' + cell.from : ''));
+  if (cell.note) parts.push('Nota: ' + cell.note);
+  return parts.join(' · ');
+}
+function incidenciaDetail(cell, type) {
+  if (type === 'shift_change') return 'Nuevo turno: ' + shiftLabel(cell.eff);
+  if (type === 'early_leave') return 'Salida a las ' + (cell.from || 'sin hora');
+  if (type === 'late_arrival') return 'Entrada a las ' + (cell.from || 'sin hora');
+  return 'Día completo';
+}
+
+/* ---------- Periodos ---------- */
+function getVisibleMonths() {
+  const sy = Number(document.getElementById('startYear').value);
+  const sm = Number(document.getElementById('startMonth').value);
+  const cnt = Number(document.getElementById('monthCount').value);
+  const res = [];
+  for (let i = 0; i < cnt; i++) {
+    const dt = new Date(Date.UTC(sy, sm + i, 1));
+    res.push(buildMonth(dt.getUTCFullYear(), dt.getUTCMonth()));
+  }
+  return res;
+}
+function getExportMonths(visible) {
+  const sel = visible.filter(m => selectedKeys.includes(m.key));
+  return sel.length > 0 ? sel : visible;
+}
+function syncSelectionOnPeriodChange() {
+  const vis = getVisibleMonths().map(m => m.key);
+  const keep = selectedKeys.filter(k => vis.includes(k));
+  selectedKeys = keep.length > 0 ? keep : vis;
+}
+
+/* ---------- Navegación ---------- */
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('nav.tabs button').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+  });
+  renderAll();
+}
+function shiftMonth(delta) {
+  const dt = new Date(Date.UTC(viewYear, viewMonth + delta, 1));
+  viewYear = dt.getUTCFullYear();
+  viewMonth = dt.getUTCMonth();
+  document.getElementById('startYear').value = String(viewYear);
+  document.getElementById('startMonth').value = String(viewMonth);
+  syncSelectionOnPeriodChange();
+  saveState();
+  renderAll();
+}
+function presetReference() {
+  viewYear = 2026; viewMonth = 11; viewCount = 4;
+  selectedKeys = ['2026-12', '2027-01', '2027-02', '2027-03'];
+  document.getElementById('startYear').value = '2026';
+  document.getElementById('startMonth').value = '11';
+  document.getElementById('monthCount').value = '4';
+  saveState();
+  renderAll();
+}
+function presetCurrentYear() {
+  const y = new Date().getFullYear();
+  viewYear = y; viewMonth = 0; viewCount = 12;
+  selectedKeys = [];
+  for (let i = 0; i < 12; i++) selectedKeys.push(fmtKey(y, i));
+  document.getElementById('startYear').value = String(y);
+  document.getElementById('startMonth').value = '0';
+  document.getElementById('monthCount').value = '12';
+  saveState();
+  renderAll();
+}
+function toggleMonthSelect(key) {
+  selectedKeys = selectedKeys.includes(key)
+    ? selectedKeys.filter(k => k !== key)
+    : selectedKeys.concat([key]);
+  saveState();
+  renderAll();
+}
+function toggleSelectAll() {
+  const vis = getVisibleMonths().map(m => m.key);
+  selectedKeys = selectedKeys.length === vis.length ? [] : vis;
+  saveState();
+  renderAll();
+}
+
+/* ---------- Cabecera, leyenda y KPIs ---------- */
+function renderLegend() {
+  const shiftChips = [
+    ['evening', 'Tarde ' + config.eveningStart],
+    ['morning', 'Mañana ' + config.morningStart],
+    ['dl', 'Descanso largo'],
+    ['off', 'Libre']
+  ].map(([cls, label]) => '<span class="legend-item"><span class="swatch sw-' + cls + '"></span>' + esc(label) + '</span>').join('');
+
+  const leaveChips = LEAVE_ORDER.map(id =>
+    '<span class="legend-item"><span class="swatch sw-lv-' + id + '"></span>' + esc(LEAVES[id].short) + '</span>'
+  ).join('');
+
+  document.getElementById('legendBar').innerHTML =
+    '<div class="legend-row">' + shiftChips + '</div>' +
+    '<div class="legend-row">' + leaveChips + '</div>';
+}
+
+function renderHeaderAndKpis(visible, exp) {
+  document.getElementById('hdrTitle').textContent = config.roleTitle + ' · ' + config.workerName;
+  document.getElementById('hdrSubtitle').textContent =
+    'Tarde ' + config.eveningStart + '–' + config.eveningEnd +
+    ' · Mañana ' + config.morningStart + '–' + config.morningEnd +
+    ' · Ciclo de 56 días con descanso largo';
+
+  renderLegend();
+
+  const visKeys = visible.map(m => m.key);
+  const allOn = visKeys.length > 0 && visKeys.every(k => selectedKeys.includes(k));
+  document.getElementById('selCheckIcon').textContent = allOn ? '☑' : '☐';
+  document.getElementById('selCountLabel').textContent = selectedKeys.length === 0
+    ? 'Todos los visibles (' + exp.length + ')'
+    : exp.length + (exp.length === 1 ? ' mes' : ' meses');
+
+  const stats = exp.reduce((acc, m) => {
+    acc.evening += m.totals.evening;
+    acc.morning += m.totals.morning;
+    acc.worked += m.totals.worked;
+    acc.longWeekends += m.totals.longWeekends;
+    acc.leaves += m.totals.leaves;
+    acc.adjustments += m.totals.adjustments;
+    LEAVE_ORDER.forEach(id => {
+      acc.leaveCounts[id] = (acc.leaveCounts[id] || 0) + (m.totals.leaveCounts[id] || 0);
+    });
+    return acc;
+  }, { evening: 0, morning: 0, worked: 0, longWeekends: 0, leaves: 0, adjustments: 0, leaveCounts: {} });
+
+  const leaveDetail = LEAVE_ORDER
+    .filter(id => stats.leaveCounts[id])
+    .map(id => LEAVES[id].short + ' ' + stats.leaveCounts[id])
+    .join(' · ');
+  const incTitle = (leaveDetail || 'Sin días justificados') + (stats.adjustments ? ' · Ajustes ' + stats.adjustments : '');
+
+  document.getElementById('kpiStrip').innerHTML =
+    '<div class="kpi-item"><div class="kpi-label">Selección actual</div><div class="kpi-value mono">' + exp.length + ' <small>' + (exp.length === 1 ? 'mes' : 'meses') + '</small></div></div>' +
+    '<div class="kpi-item"><div class="kpi-label">Días laborados</div><div class="kpi-value mono">' + stats.worked + '</div></div>' +
+    '<div class="kpi-item"><div class="kpi-label">Turnos tarde (' + esc(config.eveningStart) + ')</div><div class="kpi-value mono" style="color:var(--evening-ink)">' + stats.evening + '</div></div>' +
+    '<div class="kpi-item"><div class="kpi-label">Turnos mañana (' + esc(config.morningStart) + ')</div><div class="kpi-value mono" style="color:var(--morning-ink)">' + stats.morning + '</div></div>' +
+    '<div class="kpi-item" title="' + esc(incTitle) + '"><div class="kpi-label">Incidencias</div><div class="kpi-value mono">' + (stats.leaves + stats.adjustments) + '</div></div>' +
+    '<div class="kpi-item"><div class="kpi-label">Descansos largos</div><div class="kpi-value mono">' + stats.longWeekends + '</div></div>';
+}
+
+/* ---------- Calendario ---------- */
+function renderCalendarTab(visible) {
+  const root = document.getElementById('viewRoot');
+  const html = '<div class="cal-grid ' + (visible.length === 1 ? 'single' : '') + '">' + visible.map(month => {
+    const isSel = selectedKeys.includes(month.key);
+    const rows = month.weeks.map(week =>
+      '<tr>' + week.days.map(cell => {
+        if (!cell) return '<td class="empty-cell"></td>';
+        const v = cellVisual(cell);
+        const marks =
+          (cell.note ? '<span class="note-mark" title="' + esc(cell.note) + '">✎</span>' : '') +
+          (v.adj ? '<span class="adj-mark" title="Ajuste de horario">●</span>' : '');
+        return '<td><button type="button" class="day-btn ' + v.cls + '" onclick="openModal(\'' + cell.iso + '\')" title="' + esc(cellTitle(cell)) + '">' +
+          marks +
+          '<span class="day-num mono">' + cell.d + (cell.overridden ? '*' : '') + '</span>' +
+          (v.sub ? '<span class="day-sub">' + esc(v.sub) + '</span>' : '') +
+          '</button></td>';
+      }).join('') + '</tr>'
+    ).join('');
+
+    return '<section class="month-card ' + (isSel ? 'selected' : '') + '">' +
+      '<div class="month-header">' +
+        '<div class="month-title-wrap">' +
+          '<button type="button" class="chk-btn ' + (isSel ? 'on' : '') + '" onclick="toggleMonthSelect(\'' + month.key + '\')" title="Seleccionar mes para exportar">✓</button>' +
+          '<h3 class="month-title">' + esc(month.label) + '</h3>' +
+        '</div>' +
+        '<div class="month-meta mono">' + month.totals.worked + ' días lab.' + (month.totals.leaves ? ' · ' + month.totals.leaves + ' inc.' : '') + '</div>' +
+      '</div>' +
+      '<table class="cal-table"><thead><tr>' + DAYS_S.map(d => '<th>' + d + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="month-footer mono"><span>Tarde: <strong>' + month.totals.evening + '</strong> · Mañana: <strong>' + month.totals.morning + '</strong> · Libres: <strong>' + month.totals.off + '</strong></span>' +
+      '<span>Incidencias: <strong>' + month.totals.leaves + '</strong> · 1ª Q: <strong>' + month.fortnights[0].worked + 'd</strong> · 2ª Q: <strong>' + month.fortnights[1].worked + 'd</strong></span></div>' +
+      '</section>';
+  }).join('') + '</div>';
+
+  root.innerHTML = html;
+}
+
+/* ---------- Quincenas ---------- */
+function renderFortnightsTab(visible) {
+  const rows = visible.map(month => {
+    const breakFri = month.days.find(d => d.fri);
+    const qRows = month.fortnights.map((q, qi) => {
+      let lwText = '—';
+      if (qi === 0 && breakFri && breakFri.d <= 15) lwText = 'Vie ' + breakFri.d + ' tarde → Lun ' + (breakFri.d + 3);
+      else if (qi === 1 && breakFri && breakFri.d > 15) lwText = 'Vie ' + breakFri.d + ' tarde → Sáb–Lun libres';
+      return '<tr>' +
+        '<td style="font-weight:600">' + (qi === 0 ? esc(month.label) : '') + '</td>' +
+        '<td>' + q.label + '</td>' +
+        '<td class="mono" style="color:var(--subtle)">' + esc(q.range) + '</td>' +
+        '<td class="text-right mono">' + q.e + '</td>' +
+        '<td class="text-right mono">' + q.m + '</td>' +
+        '<td class="text-right mono" style="font-weight:700">' + q.worked + '</td>' +
+        '<td class="text-right mono">' + q.o + '</td>' +
+        '<td class="text-right mono">' + q.leaves + '</td>' +
+        '<td style="color:var(--subtle)">' + lwText + '</td>' +
+        '</tr>';
+    }).join('');
+
+    return qRows +
+      '<tr class="total-row">' +
+        '<td>' + esc(month.label) + '</td>' +
+        '<td>Total mensual</td>' +
+        '<td class="mono">1–' + month.days.length + '</td>' +
+        '<td class="text-right mono" style="color:var(--evening-ink)">' + month.totals.evening + '</td>' +
+        '<td class="text-right mono" style="color:var(--morning-ink)">' + month.totals.morning + '</td>' +
+        '<td class="text-right mono">' + month.totals.worked + ' días</td>' +
+        '<td class="text-right mono">' + month.totals.off + '</td>' +
+        '<td class="text-right mono">' + month.totals.leaves + '</td>' +
+        '<td style="font-weight:400">' + (month.totals.longWeekends > 0 ? month.totals.longWeekends + ' fin de semana largo' : 'No aplica este mes') + '</td>' +
+      '</tr>';
+  }).join('');
+
+  document.getElementById('viewRoot').innerHTML =
+    '<div style="display:flex;flex-direction:column;gap:18px;">' +
+      '<div class="panel">' +
+        '<div class="section-head"><div><h2>Desglose por mes y quincena</h2><p>Jornadas de tarde, mañana, descansos e incidencias del periodo visible</p></div>' +
+        '<span class="mono" style="font-size:11.5px;color:var(--subtle)">' + visible.length + ' meses en vista</span></div>' +
+        '<div class="table-wrap"><table class="data-table"><thead><tr>' +
+          '<th>Mes</th><th>Periodo</th><th>Rango</th><th class="text-right">Tarde</th><th class="text-right">Mañana</th>' +
+          '<th class="text-right">Laborados</th><th class="text-right">Libres</th><th class="text-right">Incidencias</th><th>Descanso largo</th>' +
+        '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '</div>' +
+    '</div>';
+}
+
+/* ---------- Lista diaria ---------- */
+function renderDailyTab(visible) {
+  const q = dailySearch.trim().toLowerCase();
+  const rows = [];
+  visible.forEach(month => month.days.forEach(day => {
+    if (dailyFilter === 'evening' && day.eff !== 'evening') return;
+    if (dailyFilter === 'morning' && day.eff !== 'morning') return;
+    if (dailyFilter === 'off' && day.eff !== 'off') return;
+    if (dailyFilter === 'longWeekend' && !day.dl && !day.fri) return;
+    if (dailyFilter === 'leaves' && !day.leave) return;
+    if (dailyFilter === 'notes' && !day.note && !day.overridden) return;
+    const leaveLabel = day.leave ? LEAVES[day.leave].label : '';
+    if (q && !(day.iso.includes(q) || day.dayName.toLowerCase().includes(q) || month.label.toLowerCase().includes(q) || day.note.toLowerCase().includes(q) || leaveLabel.toLowerCase().includes(q))) return;
+    rows.push({ month, day, leaveLabel });
+  }));
+
+  const filters = [
+    ['all', 'Todos'],
+    ['evening', 'Tarde (' + config.eveningStart + ')'],
+    ['morning', 'Mañana (' + config.morningStart + ')'],
+    ['off', 'Libres'],
+    ['longWeekend', 'Descansos largos'],
+    ['leaves', 'Incidencias'],
+    ['notes', 'Editados / notas']
+  ];
+
+  const body = rows.length === 0
+    ? '<div class="empty-state">No hay registros que coincidan con el filtro aplicado.</div>'
+    : '<div class="table-wrap" style="max-height:620px;overflow-y:auto;"><table class="data-table"><thead><tr>' +
+        '<th>Fecha</th><th>Día</th><th>Quincena</th><th>Turno</th><th>Horario</th><th>Incidencia</th><th>Notas</th><th class="text-right">Acción</th>' +
+      '</tr></thead><tbody>' + rows.map(({ month, day, leaveLabel }) => {
+        const shiftText = day.isLeave ? LEAVES[day.leave].label : day.eff === 'evening' ? 'Turno tarde' : day.eff === 'morning' ? 'Turno mañana' : 'Descanso';
+        const hours = day.eff === 'evening' ? config.eveningStart + ' – ' + config.eveningEnd
+          : day.eff === 'morning' ? config.morningStart + ' – ' + config.morningEnd
+          : day.isLeave ? 'Justificado' : 'Día libre';
+        return '<tr class="clickable" onclick="openModal(\'' + day.iso + '\')">' +
+          '<td class="mono">' + day.iso + '</td>' +
+          '<td>' + esc(day.dayName + ' · ' + month.label.split(' ')[0]) + '</td>' +
+          '<td class="mono" style="color:var(--subtle)">' + day.q + 'ª Q · S' + day.isoWeek + '</td>' +
+          '<td style="font-weight:600">' + esc(shiftText) + (day.overridden ? ' <span style="color:#a07a3c;font-weight:400">(editado)</span>' : '') + '</td>' +
+          '<td class="mono" style="color:var(--subtle)">' + esc(hours) + '</td>' +
+          '<td>' + (leaveLabel ? '<span class="tag tag-' + day.leave + '">' + esc(leaveLabel) + '</span>' : '—') + '</td>' +
+          '<td style="color:var(--muted)">' + (day.note ? esc(day.note) : '—') + '</td>' +
+          '<td class="text-right" style="color:var(--brand);font-weight:600">Editar</td>' +
+          '</tr>';
+      }).join('') + '</tbody></table></div>';
+
+  document.getElementById('viewRoot').innerHTML =
+    '<div class="panel">' +
+      '<div class="section-head">' +
+        '<div class="filter-bar">' + filters.map(([id, label]) =>
+          '<button type="button" class="' + (dailyFilter === id ? 'active' : '') + '" onclick="setDailyFilter(\'' + id + '\')">' + esc(label) + '</button>'
+        ).join('') + '</div>' +
+        '<input type="text" class="search-input" id="dailySearchBox" value="' + esc(dailySearch) + '" placeholder="Buscar fecha, día, incidencia o nota..." oninput="setDailySearch(this.value)" />' +
+      '</div>' + body +
+    '</div>';
+}
+
+function setDailyFilter(filter) { dailyFilter = filter; renderAll(); }
+function setDailySearch(value) {
+  dailySearch = value;
+  renderDailyTab(getVisibleMonths());
+  const box = document.getElementById('dailySearchBox');
+  if (box) { box.focus(); box.setSelectionRange(value.length, value.length); }
+}
+
+/* ---------- Incidencias ---------- */
+function collectIncidencias(visible) {
+  const out = [];
+  visible.forEach(month => month.days.forEach(cell => {
+    const type = cell.leave || (cell.overridden ? 'shift_change' : '');
+    if (!type || !LEAVES[type]) return;
+    out.push({
+      iso: cell.iso,
+      day: cell.dayName + ' ' + cell.d + ' ' + MONTHS[cell.m].slice(0, 3),
+      type,
+      label: LEAVES[type].label,
+      detail: incidenciaDetail(cell, type),
+      shift: baseLabel(cell) + ' → ' + shiftLabel(cell.eff),
+      note: cell.note || '',
+      docs: documents.filter(doc => doc.date === cell.iso).length
+    });
+  }));
+  return out;
+}
+
+function renderIncidenciasTab(visible) {
+  const records = collectIncidencias(visible);
+  const counts = {};
+  records.forEach(r => { counts[r.type] = (counts[r.type] || 0) + 1; });
+
+  const q = incSearch.trim().toLowerCase();
+  const filtered = records.filter(r =>
+    (incFilter === 'all' || r.type === incFilter) &&
+    (!q || r.iso.includes(q) || r.label.toLowerCase().includes(q) || r.note.toLowerCase().includes(q) || r.detail.toLowerCase().includes(q))
+  );
+
+  const chips = [['all', 'Todas', records.length]].concat(
+    LEAVE_ORDER.map(id => [id, LEAVES[id].label, counts[id] || 0])
+  );
+
+  const typeOptions = '<option value="">Selecciona el tipo…</option>' +
+    LEAVE_ORDER.map(id => '<option value="' + id + '">' + esc(LEAVES[id].label) + '</option>').join('');
+
+  const rows = filtered.length === 0
+    ? '<div class="empty-state">Sin incidencias registradas en el periodo visible. Usa el formulario para agregar una.</div>'
+    : '<div class="table-wrap"><table class="data-table"><thead><tr>' +
+        '<th>Fecha</th><th>Día</th><th>Tipo</th><th>Detalle</th><th>Turno</th><th>Nota</th><th>Formato</th><th class="text-right">Acciones</th>' +
+      '</tr></thead><tbody>' + filtered.map(r =>
+        '<tr>' +
+          '<td class="mono">' + r.iso + '</td>' +
+          '<td>' + esc(r.day) + '</td>' +
+          '<td><span class="tag tag-' + r.type + '">' + esc(r.label) + '</span></td>' +
+          '<td style="color:var(--muted)">' + esc(r.detail) + '</td>' +
+          '<td style="color:var(--muted)">' + esc(r.shift) + '</td>' +
+          '<td style="color:var(--muted)">' + (r.note ? esc(r.note) : '—') + '</td>' +
+          '<td>' + (r.docs ? '📎 ' + r.docs : '—') + '</td>' +
+          '<td class="text-right" style="white-space:nowrap">' +
+            '<button type="button" class="link-btn" onclick="openModal(\'' + r.iso + '\')">Editar</button>' +
+            ' <button type="button" class="link-danger" onclick="removeIncidencia(\'' + r.iso + '\')">Eliminar</button>' +
+          '</td>' +
+        '</tr>'
+      ).join('') + '</tbody></table></div>';
+
+  document.getElementById('viewRoot').innerHTML =
+    '<div style="display:flex;flex-direction:column;gap:18px;">' +
+      '<div class="panel">' +
+        '<div class="section-head"><div><h2>Registrar incidencia</h2><p>Días libres, vacaciones, permisos, suspensión, enfermedad, faltas, cambios de turno y ajustes de horario</p></div></div>' +
+        '<div class="inc-form">' +
+          '<div class="form-group"><label for="incDate">Fecha</label><input id="incDate" type="date" value="' + todayIso() + '" /></div>' +
+          '<div class="form-group"><label for="incType">Tipo</label><select id="incType" onchange="toggleIncFields()">' + typeOptions + '</select></div>' +
+          '<div class="form-group hidden" id="incShiftWrap"><label for="incShift">Turno nuevo</label><select id="incShift">' +
+            '<option value="morning">Mañana (' + esc(config.morningStart) + ')</option>' +
+            '<option value="evening">Tarde (' + esc(config.eveningStart) + ')</option>' +
+            '<option value="off">Libre</option>' +
+          '</select></div>' +
+          '<div class="form-group hidden" id="incTimeWrap"><label for="incTime" id="incTimeLabel">Hora</label><input id="incTime" class="mono" type="time" /></div>' +
+          '<div class="form-group"><label for="incNote">Nota</label><input id="incNote" type="text" placeholder="Folio, motivo, autoriza..." /></div>' +
+          '<div class="form-actions"><button type="button" class="btn-primary" onclick="saveIncidencia()">Registrar</button></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="panel">' +
+        '<div class="section-head"><div><h2>Control de incidencias</h2><p>' + records.length + ' registro(s) en el periodo visible</p></div>' +
+        '<input type="text" class="search-input" id="incSearchBox" value="' + esc(incSearch) + '" placeholder="Buscar fecha, tipo o nota..." oninput="setIncSearch(this.value)" /></div>' +
+        '<div style="padding:12px 20px;display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--border);">' +
+          chips.map(([id, label, count]) =>
+            '<button type="button" class="chip" style="' + (incFilter === id ? 'border-color:#b9c8db;background:var(--brand-soft);color:#3c5675' : '') + '" onclick="setIncFilter(\'' + id + '\')">' +
+              esc(label) + ' <strong>' + count + '</strong>' +
+            '</button>'
+          ).join('') +
+        '</div>' +
+        rows +
+      '</div>' +
+    '</div>';
+}
+
+function setIncFilter(filter) { incFilter = filter; renderAll(); }
+function setIncSearch(value) {
+  incSearch = value;
+  renderIncidenciasTab(getVisibleMonths());
+  const box = document.getElementById('incSearchBox');
+  if (box) { box.focus(); box.setSelectionRange(value.length, value.length); }
+}
+function toggleIncFields() {
+  const type = document.getElementById('incType').value;
+  const shiftWrap = document.getElementById('incShiftWrap');
+  const timeWrap = document.getElementById('incTimeWrap');
+  const timeLabel = document.getElementById('incTimeLabel');
+  if (shiftWrap) shiftWrap.classList.toggle('hidden', type !== 'shift_change');
+  const needsTime = type === 'early_leave' || type === 'late_arrival';
+  if (timeWrap) timeWrap.classList.toggle('hidden', !needsTime);
+  if (timeLabel) timeLabel.textContent = type === 'late_arrival' ? 'Hora de entrada' : 'Hora de salida';
+}
+function saveIncidencia() {
+  const iso = document.getElementById('incDate').value;
+  const type = document.getElementById('incType').value;
+  if (!iso) { toast('Selecciona una fecha'); return; }
+  if (!type) { toast('Selecciona el tipo de incidencia'); return; }
+
+  const ov = Object.assign({}, overrides[iso] || {});
+  ov.leave = type;
+
+  if (type === 'shift_change') {
+    ov.shift = document.getElementById('incShift').value || 'morning';
+  }
+  if (type === 'early_leave' || type === 'late_arrival') {
+    const time = document.getElementById('incTime').value;
+    if (!time) { toast('Indica la hora del ajuste'); return; }
+    ov.from = time;
+  } else {
+    delete ov.from;
+  }
+  const note = document.getElementById('incNote').value.trim();
+  if (note) ov.note = note;
+
+  overrides[iso] = ov;
+  saveState();
+  renderAll();
+  toast('Incidencia registrada para el ' + iso);
+}
+function removeIncidencia(iso) {
+  const ov = Object.assign({}, overrides[iso] || {});
+  const shiftOnly = !ov.leave && !!ov.shift;
+  delete ov.leave;
+  delete ov.from;
+  if (shiftOnly) delete ov.shift;
+  if (!ov.shift && !ov.note) delete overrides[iso];
+  else overrides[iso] = ov;
+  saveState();
+  renderAll();
+  toast('Incidencia del ' + iso + ' eliminada');
+}
+
+/* ---------- Formatos ---------- */
+function readDocForm() {
+  const type = document.getElementById('docType');
+  const date = document.getElementById('docDate');
+  const title = document.getElementById('docTitle');
+  const note = document.getElementById('docNote');
+  if (type) docForm.type = type.value;
+  if (date) docForm.date = date.value;
+  if (title) docForm.title = title.value;
+  if (note) docForm.note = note.value;
+}
+
+function renderFormatsTab() {
+  const totalSize = documents.reduce((acc, doc) => acc + (doc.size || 0), 0);
+  const q = docSearch.trim().toLowerCase();
+  const list = documents.filter(doc =>
+    (docFilter === 'all' || doc.type === docFilter) &&
+    (!q || (doc.title || '').toLowerCase().includes(q) || (doc.note || '').toLowerCase().includes(q) || (doc.date || '').includes(q))
+  );
+
+  const typeOptions = Object.keys(DOC_TYPES).map(id =>
+    '<option value="' + id + '"' + (docForm.type === id ? ' selected' : '') + '>' + esc(DOC_TYPES[id]) + '</option>'
+  ).join('');
+
+  const gallery = list.length === 0
+    ? '<div class="empty-state">Aún no hay formatos adjuntos. Agrega la imagen de una solicitud de vacaciones o un permiso especial.</div>'
+    : '<div class="gallery">' + list.map(doc =>
+        '<article class="doc-card">' +
+          '<button type="button" class="doc-thumb" onclick="viewDoc(\'' + doc.id + '\')" title="Ver imagen">' +
+            '<img src="' + doc.dataUrl + '" alt="' + esc(doc.title) + '" loading="lazy" />' +
+          '</button>' +
+          '<div class="doc-body">' +
+            '<div class="doc-type">' + esc(DOC_TYPES[doc.type] || 'Documento') + '</div>' +
+            '<h3>' + esc(doc.title || 'Sin título') + '</h3>' +
+            '<div class="doc-meta mono">' + (doc.date ? esc(doc.date) : 'Sin fecha') + ' · ' + fmtBytes(doc.size) + '</div>' +
+            (doc.note ? '<p>' + esc(doc.note) + '</p>' : '') +
+            '<div class="doc-actions">' +
+              '<button type="button" onclick="viewDoc(\'' + doc.id + '\')">Ver</button>' +
+              '<button type="button" onclick="downloadDoc(\'' + doc.id + '\')">Descargar</button>' +
+              '<button type="button" class="danger" onclick="removeDoc(\'' + doc.id + '\')">Eliminar</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>'
+      ).join('') + '</div>';
+
+  document.getElementById('viewRoot').innerHTML =
+    '<div style="display:flex;flex-direction:column;gap:18px;">' +
+      '<div class="panel">' +
+        '<div class="section-head"><div><h2>Adjuntar formatos</h2><p>Imágenes de vacaciones, permisos especiales o incapacidades. Se optimizan y quedan guardadas en este archivo.</p></div>' +
+        '<span class="mono" style="font-size:11.5px;color:var(--subtle)">' + documents.length + ' archivo(s) · ' + fmtBytes(totalSize) + '</span></div>' +
+        '<div class="upload-grid">' +
+          '<div class="form-group"><label for="docType">Tipo de formato</label><select id="docType">' + typeOptions + '</select></div>' +
+          '<div class="form-group"><label for="docDate">Fecha del formato</label><input id="docDate" type="date" value="' + esc(docForm.date) + '" /></div>' +
+          '<div class="form-group"><label for="docTitle">Título o folio</label><input id="docTitle" type="text" value="' + esc(docForm.title) + '" placeholder="Ej. Solicitud de vacaciones 001" /></div>' +
+          '<div class="form-group"><label for="docNote">Nota</label><input id="docNote" type="text" value="' + esc(docForm.note) + '" placeholder="Opcional" /></div>' +
+        '</div>' +
+        '<label class="upload-zone" for="docFiles" id="dropZone">' +
+          '<span class="upload-icon">🖼</span>' +
+          '<span><strong>Selecciona o arrastra imágenes</strong><span class="upload-hint">JPG, PNG o WEBP · se comprimen automáticamente</span></span>' +
+        '</label>' +
+      '</div>' +
+      '<div class="panel">' +
+        '<div class="section-head">' +
+          '<div class="filter-bar">' +
+            '<button type="button" class="' + (docFilter === 'all' ? 'active' : '') + '" onclick="setDocFilter(\'all\')">Todos</button>' +
+            Object.keys(DOC_TYPES).map(id =>
+              '<button type="button" class="' + (docFilter === id ? 'active' : '') + '" onclick="setDocFilter(\'' + id + '\')">' + esc(DOC_TYPES[id]) + '</button>'
+            ).join('') +
+          '</div>' +
+          '<input type="text" class="search-input" id="docSearchBox" value="' + esc(docSearch) + '" placeholder="Buscar por título, fecha o nota..." oninput="setDocSearch(this.value)" />' +
+        '</div>' +
+        gallery +
+      '</div>' +
+    '</div>';
+
+  const zone = document.getElementById('dropZone');
+  if (zone) {
+    ['dragenter', 'dragover'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('drag'); }));
+    ['dragleave', 'drop'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove('drag'); }));
+    zone.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files) handleDocFiles(e.dataTransfer.files); });
+  }
+  ['docType', 'docDate', 'docTitle', 'docNote'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', readDocForm);
+    el.addEventListener('change', readDocForm);
+  });
+}
+
+function setDocFilter(filter) { docFilter = filter; renderAll(); }
+function setDocSearch(value) {
+  docSearch = value;
+  renderFormatsTab();
+  const box = document.getElementById('docSearchBox');
+  if (box) { box.focus(); box.setSelectionRange(value.length, value.length); }
+}
+
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    if (!/^image\//.test(file.type)) { reject(new Error('Tipo no soportado')); return; }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Imagen inválida'));
+      img.onload = () => {
+        const maxSide = 1600;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const keepPng = file.type === 'image/png' && file.size < 250000;
+        const dataUrl = canvas.toDataURL(keepPng ? 'image/png' : 'image/jpeg', 0.82);
+        resolve({ dataUrl, mime: keepPng ? 'image/png' : 'image/jpeg', size: Math.round(dataUrl.length * 0.75) });
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleDocFiles(fileList) {
+  const files = Array.from(fileList || []).filter(file => /^image\//.test(file.type));
+  if (files.length === 0) { toast('Selecciona archivos de imagen (JPG, PNG o WEBP)'); return; }
+
+  readDocForm();
+  const before = documents.slice();
+  let added = 0;
+
+  for (const file of files) {
+    try {
+      const image = await compressImage(file);
+      documents.unshift({
+        id: newId(),
+        date: docForm.date,
+        type: docForm.type,
+        title: docForm.title.trim() || file.name,
+        note: docForm.note.trim(),
+        mime: image.mime,
+        dataUrl: image.dataUrl,
+        size: image.size,
+        createdAt: new Date().toISOString()
+      });
+      added++;
+    } catch (error) {
+      toast('No se pudo procesar ' + file.name);
+    }
+  }
+
+  if (added === 0) return;
+  if (!saveState()) {
+    documents = before;
+    saveState();
+    renderAll();
+    return;
+  }
+  docForm.title = '';
+  docForm.note = '';
+  renderAll();
+  toast(added + (added === 1 ? ' formato adjuntado' : ' formatos adjuntados'));
+}
+
+function viewDoc(id) {
+  const doc = documents.find(item => item.id === id);
+  if (!doc) return;
+  document.getElementById('lightboxImg').src = doc.dataUrl;
+  document.getElementById('lightboxTitle').textContent = doc.title || 'Formato';
+  document.getElementById('lightboxMeta').textContent =
+    (DOC_TYPES[doc.type] || 'Documento') + (doc.date ? ' · ' + doc.date : '') + ' · ' + fmtBytes(doc.size);
+  document.getElementById('lightboxNote').textContent = doc.note || '';
+  document.getElementById('lightbox').style.display = 'flex';
+}
+function closeLightbox() {
+  document.getElementById('lightbox').style.display = 'none';
+  document.getElementById('lightboxImg').removeAttribute('src');
+}
+function dataUrlToBlob(dataUrl) {
+  const parts = String(dataUrl).split(',');
+  const mime = (parts[0].match(/data:([^;]+)/) || [])[1] || 'image/jpeg';
+  const binary = atob(parts[1] || '');
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type: mime });
+}
+function downloadDoc(id) {
+  const doc = documents.find(item => item.id === id);
+  if (!doc) return;
+  const ext = (doc.mime || 'image/jpeg').split('/')[1].replace('jpeg', 'jpg');
+  const name = (doc.title || 'formato').replace(/[^\w\-]+/g, '_').slice(0, 60) || 'formato';
+  downloadBlob(dataUrlToBlob(doc.dataUrl), name + '.' + ext);
+}
+function removeDoc(id) {
+  documents = documents.filter(doc => doc.id !== id);
+  saveState();
+  renderAll();
+  toast('Formato eliminado');
+}
+
+/* ---------- Esquema y ajustes ---------- */
+function renderRulesTab() {
+  const cells = ['Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom', 'Lun']
+    .map(d => '<div style="font-weight:700;color:var(--subtle);padding:4px 0;">' + d + '</div>').join('');
+
+  let matrix = cells;
+  for (let i = 0; i < 56; i++) {
+    const ev = evalCycle(i);
+    let style = 'background:#fbfcfe;color:#a8b2c1;border:1px solid var(--border);';
+    if (ev.base === 'evening') style = 'background:var(--evening-bg);color:var(--evening-ink);';
+    else if (ev.base === 'morning') style = 'background:var(--morning-bg);color:var(--morning-ink);';
+    else if (ev.dl) style = 'background:var(--dl-bg);color:var(--dl-ink);font-weight:700;';
+    matrix += '<div class="cycle-cell mono" style="' + style + '">' + (i + 1) + '</div>';
+  }
+
+  const ovCount = Object.keys(overrides).length;
+  const leaveLegend = LEAVE_ORDER.map(id =>
+    '<div class="rule-item" style="justify-content:flex-start;">' +
+      '<span class="swatch sw-lv-' + id + '"></span>' +
+      '<div><strong>' + esc(LEAVES[id].label) + '</strong>' +
+      '<div style="color:var(--subtle);margin-top:2px;">' +
+        (LEAVES[id].kind === 'leave' ? 'Sustituye el turno del día y se cuenta como día justificado.' : 'Mantiene el turno y registra un ajuste de horario.') +
+      '</div></div>' +
+    '</div>'
+  ).join('');
+
+  document.getElementById('viewRoot').innerHTML =
+    '<div class="rules-grid">' +
+      '<div class="panel card-pad">' +
+        '<h2 style="margin:0;font-size:17px;">Esquema exacto del rol laboral (ciclo de 56 días / 28 turnos)</h2>' +
+        '<p style="font-size:12.5px;color:var(--muted);margin:6px 0 0;">Secuencia verificada día por día con el calendario de referencia (diciembre 2026 – marzo 2027).</p>' +
+        '<div class="rule-list">' +
+          '<div class="rule-item"><div><strong>1. Bloque mañana (7 turnos)</strong><div style="color:var(--subtle);margin-top:2px;">Días alternos (1 día laborado × 1 día libre) iniciando en martes a las ' + esc(config.morningStart) + '.</div></div><span class="rule-tag mono" style="background:var(--morning-bg);color:var(--morning-ink);">Días 1–13</span></div>' +
+          '<div class="rule-item"><div><strong>2. Bloque tarde (7 turnos) + 1 día libre</strong><div style="color:var(--subtle);margin-top:2px;">Al terminar el 7º turno de mañana, el día siguiente inicia tarde (' + esc(config.eveningStart) + ') por 7 turnos alternos, más 1 domingo libre.</div></div><span class="rule-tag mono" style="background:var(--evening-bg);color:var(--evening-ink);">Días 14–27</span></div>' +
+          '<div class="rule-item"><div><strong>3. Segundo bloque mañana (7 turnos)</strong><div style="color:var(--subtle);margin-top:2px;">Inicia en lunes a las ' + esc(config.morningStart) + ' y termina el sábado del 7º turno.</div></div><span class="rule-tag mono" style="background:var(--morning-bg);color:var(--morning-ink);">Días 28–40</span></div>' +
+          '<div class="rule-item"><div><strong>4. Segundo bloque tarde (7 turnos) + descanso largo</strong><div style="color:var(--subtle);margin-top:2px;">El 7º turno de tarde siempre cae en <strong>viernes (' + esc(config.eveningStart) + ')</strong>, seguido de <strong>sábado, domingo y lunes libres</strong>.</div></div><span class="rule-tag mono" style="background:var(--dl-bg);color:var(--dl-ink);">Días 41–56</span></div>' +
+        '</div>' +
+        '<div style="font-size:12px;font-weight:600;color:var(--muted);margin-top:16px;">Mapa visual de los 56 días del ciclo (8 semanas completas)</div>' +
+        '<div class="cycle-matrix">' + matrix + '</div>' +
+        '<div style="font-size:12px;font-weight:600;color:var(--muted);margin-top:22px;">Incidencias disponibles</div>' +
+        '<div class="rule-list">' + leaveLegend + '</div>' +
+      '</div>' +
+
+      '<div class="right-stack">' +
+        '<div class="panel card-pad">' +
+          '<h2 style="margin:0;font-size:16px;">Parámetros del calendario</h2>' +
+          '<p style="font-size:12.5px;color:var(--subtle);margin:6px 0 16px;">Encabezados, horarios y fecha ancla del ciclo.</p>' +
+          '<div class="form-group"><label for="cfgTitle">Título del calendario</label><input id="cfgTitle" type="text" value="' + esc(config.roleTitle) + '" /></div>' +
+          '<div class="form-group"><label for="cfgWorker">Nombre / área / grupo</label><input id="cfgWorker" type="text" value="' + esc(config.workerName) + '" /></div>' +
+          '<div class="form-group"><label for="cfgAnchor">Fecha ancla (martes inicio mañana #1)</label><input id="cfgAnchor" class="mono" type="date" value="' + esc(config.anchorDate) + '" /></div>' +
+          '<div class="form-2col">' +
+            '<div class="form-group"><label for="cfgMS">Entrada mañana</label><input id="cfgMS" class="mono" type="time" value="' + esc(config.morningStart) + '" /></div>' +
+            '<div class="form-group"><label for="cfgME">Salida mañana</label><input id="cfgME" class="mono" type="time" value="' + esc(config.morningEnd) + '" /></div>' +
+            '<div class="form-group"><label for="cfgES">Entrada tarde</label><input id="cfgES" class="mono" type="time" value="' + esc(config.eveningStart) + '" /></div>' +
+            '<div class="form-group"><label for="cfgEE">Salida tarde</label><input id="cfgEE" class="mono" type="time" value="' + esc(config.eveningEnd) + '" /></div>' +
+          '</div>' +
+          '<div style="display:flex;justify-content:space-between;gap:8px;padding-top:12px;border-top:1px solid var(--border);">' +
+            '<button type="button" class="btn-ctrl" onclick="resetConfig()">Restaurar original</button>' +
+            '<button type="button" class="btn-primary" onclick="saveConfigForm()">Aplicar</button>' +
+          '</div>' +
+          (ovCount > 0 ? '<div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);"><span><strong>' + ovCount + '</strong> días con ajustes</span><button type="button" class="link-danger" onclick="clearAllOverrides()">Limpiar ajustes</button></div>' : '') +
+        '</div>' +
+
+        '<div class="panel card-pad">' +
+          '<h2 style="margin:0;font-size:16px;">Archivo ejecutable y respaldo</h2>' +
+          '<p style="font-size:12.5px;color:var(--subtle);margin:6px 0 0;">Cada cambio se guarda automáticamente en este navegador. Descarga una copia .html para llevar el rol, las incidencias y los formatos a otro equipo.</p>' +
+          '<div class="data-actions">' +
+            '<button type="button" class="btn-primary" onclick="savePortableCopy()">Guardar copia .html</button>' +
+            '<button type="button" class="btn-ctrl" onclick="downloadBackup()">Respaldo .json</button>' +
+            '<button type="button" class="btn-ctrl" onclick="document.getElementById(\'restoreInput\').click()">Restaurar respaldo</button>' +
+            '<button type="button" class="btn-danger" id="clearDataBtn" onclick="clearAllData(this)">Borrar todos los datos</button>' +
+          '</div>' +
+          '<div class="note-box">La copia .html incluye el estado actual dentro del propio archivo: al abrirla, el calendario, las incidencias y los formatos aparecen tal como los dejaste.</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+function saveConfigForm() {
+  config = {
+    roleTitle: document.getElementById('cfgTitle').value.trim() || DEFAULT_CONFIG.roleTitle,
+    workerName: document.getElementById('cfgWorker').value.trim() || DEFAULT_CONFIG.workerName,
+    anchorDate: document.getElementById('cfgAnchor').value || DEFAULT_CONFIG.anchorDate,
+    morningStart: document.getElementById('cfgMS').value || DEFAULT_CONFIG.morningStart,
+    morningEnd: document.getElementById('cfgME').value || DEFAULT_CONFIG.morningEnd,
+    eveningStart: document.getElementById('cfgES').value || DEFAULT_CONFIG.eveningStart,
+    eveningEnd: document.getElementById('cfgEE').value || DEFAULT_CONFIG.eveningEnd
+  };
+  saveState();
+  renderAll();
+  toast('Configuración guardada');
+}
+function resetConfig() {
+  config = Object.assign({}, DEFAULT_CONFIG);
+  saveState();
+  renderAll();
+  toast('Configuración restaurada');
+}
+function clearAllOverrides() {
+  overrides = {};
+  saveState();
+  renderAll();
+  toast('Ajustes manuales eliminados');
+}
+function clearAllData(btn) {
+  if (!clearArmed) {
+    clearArmed = true;
+    btn.textContent = 'Confirmar borrado';
+    setTimeout(() => {
+      clearArmed = false;
+      if (btn.isConnected) btn.textContent = 'Borrar todos los datos';
+    }, 4000);
+    return;
+  }
+  clearArmed = false;
+  config = Object.assign({}, DEFAULT_CONFIG);
+  overrides = {};
+  documents = [];
+  saveState();
+  renderAll();
+  toast('Todos los datos fueron eliminados');
+}
+
+/* ---------- Editor de día ---------- */
+function openModal(iso) {
+  editingIso = iso;
+  const parts = iso.split('-').map(Number);
+  const monthData = buildMonth(parts[0], parts[1] - 1);
+  const cell = monthData.days.find(item => item.iso === iso);
+  if (!cell) return;
+  const ov = overrides[iso] || {};
+
+  editingShift = ov.shift || 'auto';
+
+  document.getElementById('modalTitle').textContent = cell.dayName + ' ' + cell.d + ' de ' + MONTHS[parts[1] - 1] + ' ' + parts[0];
+  document.getElementById('modalMeta').textContent =
+    cell.q + 'ª quincena · Semana ' + cell.isoWeek + ' · Día ' + (cell.c + 1) + ' de 56 del rol';
+
+  document.getElementById('modalContext').innerHTML =
+    '<div>Asignación del rol: <strong>' + esc(baseLabel(cell)) + '</strong></div>' +
+    (cell.idx > 0 ? '<div style="margin-top:3px;">Bloque actual: turno ' + cell.idx + ' de 7</div>' : '') +
+    (cell.leave ? '<div style="margin-top:3px;">Incidencia: <strong>' + esc(LEAVES[cell.leave].label) + '</strong>' + (cell.from ? ' · ' + esc(cell.from) : '') + '</div>' : '');
+
+  renderShiftChoices();
+
+  const leaveSelect = document.getElementById('editLeave');
+  leaveSelect.innerHTML = '<option value="">Sin incidencia</option>' +
+    LEAVE_ORDER.map(id => '<option value="' + id + '">' + esc(LEAVES[id].label) + '</option>').join('');
+  leaveSelect.value = ov.leave || (ov.shift && ov.shift !== cell.base ? 'shift_change' : '');
+
+  document.getElementById('editNote').value = ov.note || '';
+  document.getElementById('editLeaveTime').value = ov.from || '';
+  onLeaveChange();
+
+  const docs = documents.filter(doc => doc.date === iso);
+  document.getElementById('modalDocs').innerHTML =
+    '<span>' + (docs.length ? docs.length + ' formato(s) adjunto(s) para esta fecha.' : 'Sin formatos adjuntos para esta fecha.') + '</span>' +
+    '<button type="button" class="link-btn" onclick="closeModal(); switchTab(\'formats\')">' + (docs.length ? 'Ver formatos' : 'Adjuntar formato') + '</button>';
+
+  document.getElementById('modalBg').style.display = 'flex';
+}
+function renderShiftChoices() {
+  const options = [
+    ['auto', 'Automático del rol'],
+    ['evening', 'Turno tarde (' + config.eveningStart + '–' + config.eveningEnd + ')'],
+    ['morning', 'Turno mañana (' + config.morningStart + '–' + config.morningEnd + ')'],
+    ['off', 'Día libre']
+  ];
+  document.getElementById('shiftChoices').innerHTML = options.map(([id, label]) =>
+    '<button type="button" class="choice-btn ' + (editingShift === id ? 'active' : '') + '" data-shift="' + id + '" onclick="setShiftChoice(\'' + id + '\')">' + esc(label) + '</button>'
+  ).join('');
+}
+function setShiftChoice(id) {
+  editingShift = id;
+  document.querySelectorAll('#shiftChoices .choice-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.shift === id);
+  });
+}
+function onLeaveChange() {
+  const type = document.getElementById('editLeave').value;
+  const wrap = document.getElementById('leaveTimeWrap');
+  const label = document.getElementById('leaveTimeLabel');
+  const needsTime = type === 'early_leave' || type === 'late_arrival';
+  wrap.classList.toggle('hidden', !needsTime);
+  label.textContent = type === 'late_arrival' ? 'Hora de entrada' : 'Hora de salida';
+}
+function closeModal() { document.getElementById('modalBg').style.display = 'none'; }
+
+function saveDayEdit() {
+  const leave = document.getElementById('editLeave').value;
+  const note = document.getElementById('editNote').value.trim();
+  const time = document.getElementById('editLeaveTime').value;
+
+  if ((leave === 'early_leave' || leave === 'late_arrival') && !time) {
+    toast('Indica la hora del ajuste');
+    return;
+  }
+  if (leave === 'shift_change' && editingShift === 'auto') {
+    toast('Elige el turno nuevo para el cambio');
+    return;
+  }
+
+  const ov = {};
+  if (editingShift !== 'auto') ov.shift = editingShift;
+  if (leave) ov.leave = leave;
+  if (leave === 'early_leave' || leave === 'late_arrival') ov.from = time;
+  if (note) ov.note = note;
+
+  if (!ov.shift && !ov.leave && !ov.note) delete overrides[editingIso];
+  else overrides[editingIso] = ov;
+
+  saveState();
+  closeModal();
+  renderAll();
+  toast('Fecha ' + editingIso + ' actualizada');
+}
+function resetSingleDay() {
+  delete overrides[editingIso];
+  saveState();
+  closeModal();
+  renderAll();
+  toast('Día restaurado al rol automático');
+}
+
+/* ---------- Aviso ---------- */
+function toast(message) {
+  const el = document.getElementById('toast');
+  el.textContent = message;
+  el.style.display = 'block';
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+}
+
+/* ---------- Exportaciones ---------- */
+function buildExcelHtmlTable(list) {
+  let html = '<div style="font-family:Calibri,Arial,sans-serif;">';
+  list.forEach(month => {
+    html += '<table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;margin-bottom:16px;text-align:center;">';
+    html += '<tr><th colspan="7" style="background:#e9edf3;font-weight:bold;border:1px solid #c9d1dc;">' + esc(month.label) + '</th></tr>';
+    html += '<tr>' + DAYS.map(d => '<th style="background:#fff;border:1px solid #c9d1dc;">' + d + '</th>').join('') + '</tr>';
+    month.weeks.forEach(week => {
+      html += '<tr>' + week.days.map(cell => {
+        if (!cell) return '<td style="border:1px solid #c9d1dc;"></td>';
+        const colors = cellColors(cell);
+        return '<td style="background:' + colors.bg + ';color:' + colors.fg + ';font-weight:bold;border:1px solid #c9d1dc;">' +
+          cell.d + (colors.sub ? '<br><span style="font-size:8pt;font-weight:normal;">' + esc(colors.sub) + '</span>' : '') + '</td>';
+      }).join('') + '</tr>';
+    });
+    html += '<tr><td colspan="7" style="background:#f9fafc;font-size:9.5pt;border:1px solid #c9d1dc;text-align:left;">' +
+      'Tarde: <b>' + month.totals.evening + '</b> | Mañana: <b>' + month.totals.morning + '</b> | Laborados: <b>' + month.totals.worked + '</b> | Incidencias: <b>' + month.totals.leaves + '</b> | 1ª Q: <b>' + month.fortnights[0].worked + 'd</b> | 2ª Q: <b>' + month.fortnights[1].worked + 'd</b></td></tr>';
+    html += '</table>';
+  });
+
+  const records = collectIncidencias(list);
+  if (records.length) {
+    html += '<table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;text-align:left;">';
+    html += '<tr><th colspan="5" style="background:#e9edf3;border:1px solid #c9d1dc;">Incidencias del periodo</th></tr>';
+    html += '<tr><th style="border:1px solid #c9d1dc;">Fecha</th><th style="border:1px solid #c9d1dc;">Tipo</th><th style="border:1px solid #c9d1dc;">Detalle</th><th style="border:1px solid #c9d1dc;">Turno</th><th style="border:1px solid #c9d1dc;">Nota</th></tr>';
+    records.forEach(r => {
+      html += '<tr><td style="border:1px solid #c9d1dc;">' + r.iso + '</td><td style="border:1px solid #c9d1dc;">' + esc(r.label) + '</td><td style="border:1px solid #c9d1dc;">' + esc(r.detail) + '</td><td style="border:1px solid #c9d1dc;">' + esc(r.shift) + '</td><td style="border:1px solid #c9d1dc;">' + esc(r.note || '—') + '</td></tr>';
+    });
+    html += '</table>';
+  }
+
+  html += '</div>';
+  return html;
+}
+
+function downloadExcelHtml() {
+  const list = getExportMonths(getVisibleMonths());
+  // Las etiquetas del documento de Excel se arman por partes: el visor de la
+  // vista previa inyecta sus propios scripts junto a cada etiqueta de cabecera
+  // del archivo, incluso dentro de una cadena de texto, y rompería la página.
+  const headOpen = '<he' + 'ad>';
+  const headClose = '</he' + 'ad>';
+  const bodyOpen = '<bo' + 'dy>';
+  const bodyClose = '</bo' + 'dy>';
+  const content = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">' +
+    headOpen + '<meta charset="UTF-8"/>' + headClose + bodyOpen + buildExcelHtmlTable(list) + bodyClose + '</html>';
+  downloadBlob(new Blob(['\uFEFF' + content], { type: 'application/vnd.ms-excel;charset=utf-8;' }), 'Calendario_Turnos.xls');
+  toast('Archivo Excel (.xls) descargado');
+}
+
+function downloadCsv() {
+  const list = getExportMonths(getVisibleMonths());
+  const lines = ['Fecha,Mes,Dia,Quincena,Semana,Turno,Horario,Incidencia,Detalle,Nota'];
+  list.forEach(month => month.days.forEach(cell => {
+    const shift = cell.isLeave ? LEAVES[cell.leave].label : cell.eff === 'evening' ? 'Tarde' : cell.eff === 'morning' ? 'Mañana' : cell.dl ? 'Descanso largo' : 'Libre';
+    const hours = cell.eff === 'evening' ? config.eveningStart + '-' + config.eveningEnd
+      : cell.eff === 'morning' ? config.morningStart + '-' + config.morningEnd : '-';
+    const inc = cell.leave ? LEAVES[cell.leave].label : '';
+    const detail = cell.leave ? incidenciaDetail(cell, cell.leave) : '';
+    lines.push([
+      cell.iso, month.label, cell.dayName, cell.q + 'a Quincena', 'S' + cell.isoWeek, shift, hours,
+      '"' + inc.replace(/"/g, '""') + '"',
+      '"' + detail.replace(/"/g, '""') + '"',
+      '"' + (cell.note || '').replace(/"/g, '""') + '"'
+    ].join(','));
+  }));
+  downloadBlob(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }), 'Calendario_Turnos_Detalle.csv');
+  toast('CSV descargado');
+}
+
+async function copyExcel() {
+  const list = getExportMonths(getVisibleMonths());
+  const html = buildExcelHtmlTable(list);
+  const plain = list.map(month =>
+    month.label + '\n' + DAYS.join('\t') + '\n' +
+    month.weeks.map(week => week.days.map(cell => {
+      if (!cell) return '';
+      const v = cellVisual(cell);
+      return cell.d + (v.sub ? '(' + v.sub + ')' : '');
+    }).join('\t')).join('\n')
+  ).join('\n\n');
+
+  try {
+    await navigator.clipboard.write([new ClipboardItem({
+      'text/html': new Blob([html], { type: 'text/html' }),
+      'text/plain': new Blob([plain], { type: 'text/plain' })
+    })]);
+    toast('Copiado con formato para pegar en Excel');
+  } catch (error) {
+    await navigator.clipboard.writeText(plain);
+    toast('Tabla copiada al portapapeles');
+  }
+}
+
+function renderExportCanvas() {
+  const list = getExportMonths(getVisibleMonths());
+  const scale = 2;
+  const cols = list.length === 1 ? 1 : 2;
+  const rows = Math.ceil(list.length / cols);
+  const cw = cols === 1 ? 720 : 540;
+  const gap = 24, pad = 32, topH = 88;
+  const maxW = Math.max(...list.map(month => month.weeks.length));
+  const ch = 36 + 28 + maxW * 42 + 34;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = (pad * 2 + cols * cw + (cols - 1) * gap) * scale;
+  canvas.height = (topH + rows * ch + (rows - 1) * gap + 32) * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+  ctx.fillStyle = '#f6f7fa';
+  ctx.fillRect(0, 0, canvas.width / scale, canvas.height / scale);
+  ctx.fillStyle = '#2c3542';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(config.roleTitle + ' — ' + config.workerName, pad, 36);
+  ctx.fillStyle = '#5d6a7c';
+  ctx.font = '12px sans-serif';
+  ctx.fillText('Tarde (' + config.eveningStart + ')  ·  Mañana (' + config.morningStart + ')  ·  Incidencias incluidas', pad, 58);
+
+  list.forEach((month, idx) => {
+    const row = Math.floor(idx / cols), col = idx % cols;
+    const x = pad + col * (cw + gap), y = topH + row * (ch + gap), colW = cw / 7;
+    ctx.fillStyle = '#e9edf3'; ctx.fillRect(x, y, cw, 36);
+    ctx.strokeStyle = '#c9d1dc'; ctx.strokeRect(x, y, cw, 36);
+    ctx.fillStyle = '#2c3542'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(month.label, x + cw / 2, y + 23);
+
+    DAYS_S.forEach((day, i) => {
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(x + i * colW, y + 36, colW, 28);
+      ctx.strokeStyle = '#d8dde7'; ctx.strokeRect(x + i * colW, y + 36, colW, 28);
+      ctx.fillStyle = '#5d6a7c'; ctx.font = 'bold 11px sans-serif';
+      ctx.fillText(day, x + i * colW + colW / 2, y + 54);
+    });
+
+    month.weeks.forEach((week, wi) => week.days.forEach((cell, di) => {
+      const cx = x + di * colW, cy = y + 64 + wi * 42;
+      if (!cell) {
+        ctx.fillStyle = '#fbfcfe'; ctx.fillRect(cx, cy, colW, 42);
+        ctx.strokeStyle = '#e7eaf1'; ctx.strokeRect(cx, cy, colW, 42);
+        return;
+      }
+      const colors = cellColors(cell);
+      ctx.fillStyle = colors.bg; ctx.fillRect(cx, cy, colW, 42);
+      ctx.strokeStyle = '#dfe4ec'; ctx.strokeRect(cx, cy, colW, 42);
+      ctx.fillStyle = colors.fg;
+      ctx.font = 'bold 14px monospace';
+      ctx.fillText(String(cell.d), cx + colW / 2, cy + (colors.sub ? 19 : 26));
+      if (colors.sub) {
+        ctx.font = '9px sans-serif';
+        ctx.fillText(colors.sub, cx + colW / 2, cy + 33);
+      }
+    }));
+
+    const fy = y + 64 + month.weeks.length * 42;
+    ctx.fillStyle = '#f9fafc'; ctx.fillRect(x, fy, cw, 32);
+    ctx.strokeStyle = '#d8dde7'; ctx.strokeRect(x, fy, cw, 32);
+    ctx.fillStyle = '#5d6a7c'; ctx.font = '600 11px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('Laborados: ' + month.totals.worked + ' (' + month.totals.evening + 'T / ' + month.totals.morning + 'M)  |  Incidencias: ' + month.totals.leaves + '  |  1ª Q: ' + month.fortnights[0].worked + 'd · 2ª Q: ' + month.fortnights[1].worked + 'd', x + 12, fy + 20);
+    ctx.textAlign = 'center';
+  });
+
+  return canvas;
+}
+
+function downloadPng() {
+  const canvas = renderExportCanvas();
+  canvas.toBlob(blob => {
+    downloadBlob(blob, 'Calendario_Turnos.png');
+    toast('Imagen PNG descargada');
+  });
+}
+async function copyPng() {
+  const canvas = renderExportCanvas();
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    toast('Imagen copiada al portapapeles');
+  } catch (error) {
+    toast('Tu navegador no permite copiar imagen directa; usa Imagen PNG');
+  }
+}
+
+/* ---------- Archivo ejecutable y respaldo ---------- */
+function downloadBlob(blob, filename) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  setTimeout(() => { URL.revokeObjectURL(link.href); link.remove(); }, 1200);
+}
+
+function buildPortableHtml() {
+  const clone = document.documentElement.cloneNode(true);
+  ['viewRoot', 'kpiStrip', 'legendBar', 'shiftChoices', 'modalDocs', 'editLeave', 'lightboxMeta'].forEach(id => {
+    const el = clone.querySelector('#' + id);
+    if (el) el.innerHTML = '';
+  });
+  ['startMonth', 'startYear'].forEach(id => {
+    const el = clone.querySelector('#' + id);
+    if (el) el.innerHTML = '';
+  });
+  const modal = clone.querySelector('#modalBg');
+  if (modal) modal.style.display = 'none';
+  const lightbox = clone.querySelector('#lightbox');
+  if (lightbox) lightbox.style.display = 'none';
+  const lightboxImg = clone.querySelector('#lightboxImg');
+  if (lightboxImg) lightboxImg.removeAttribute('src');
+  const toastEl = clone.querySelector('#toast');
+  if (toastEl) { toastEl.style.display = 'none'; toastEl.textContent = ''; }
+  const saveStatus = clone.querySelector('#saveStatus');
+  if (saveStatus) { saveStatus.textContent = 'Guardado automático'; saveStatus.classList.remove('is-saved'); }
+  const stateEl = clone.querySelector('#embeddedState');
+  if (stateEl) stateEl.textContent = JSON.stringify(currentState()).replace(/</g, '\\u003c');
+  return '<!DOCTYPE html>\n' + clone.outerHTML;
+}
+
+function savePortableCopy() {
+  const html = buildPortableHtml();
+  downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), 'Calendario_Laboral_7x7.html');
+  toast('Copia .html guardada con todos los cambios');
+}
+
+function downloadBackup() {
+  downloadBlob(new Blob([JSON.stringify(currentState(), null, 2)], { type: 'application/json' }), 'Respaldo_Calendario_7x7.json');
+  toast('Respaldo .json descargado');
+}
+
+function importBackup(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onerror = () => toast('No se pudo leer el respaldo');
+  reader.onload = () => {
+    const data = safeParse(String(reader.result));
+    if (!data || typeof data !== 'object' || (!data.overrides && !data.config && !data.documents)) {
+      toast('El archivo no es un respaldo válido');
+      return;
+    }
+    config = Object.assign({}, DEFAULT_CONFIG, data.config || {});
+    overrides = (data.overrides && typeof data.overrides === 'object') ? data.overrides : {};
+    documents = Array.isArray(data.documents) ? data.documents : [];
+    if (data.view) {
+      if (Number.isInteger(data.view.year)) viewYear = data.view.year;
+      if (Number.isInteger(data.view.month)) viewMonth = data.view.month;
+      if (Number.isInteger(data.view.count)) viewCount = data.view.count;
+      if (Array.isArray(data.view.selected) && data.view.selected.length) selectedKeys = data.view.selected.slice();
+    }
+    saveState();
+    renderAll();
+    toast('Respaldo restaurado');
+  };
+  reader.readAsText(file);
+}
+
+/* ---------- Inicio ---------- */
+function renderAll() {
+  const visible = getVisibleMonths();
+  const exp = getExportMonths(visible);
+  renderHeaderAndKpis(visible, exp);
+  if (activeTab === 'calendar') renderCalendarTab(visible);
+  else if (activeTab === 'fortnights') renderFortnightsTab(visible);
+  else if (activeTab === 'daily') renderDailyTab(visible);
+  else if (activeTab === 'incidents') renderIncidenciasTab(visible);
+  else if (activeTab === 'formats') renderFormatsTab();
+  else renderRulesTab();
+}
+
+(function init() {
+  const monthSel = document.getElementById('startMonth');
+  const yearSel = document.getElementById('startYear');
+  monthSel.innerHTML = '';
+  yearSel.innerHTML = '';
+  MONTHS.forEach((name, i) => {
+    const opt = document.createElement('option');
+    opt.value = String(i);
+    opt.textContent = name;
+    monthSel.appendChild(opt);
+  });
+  for (let y = 2024; y <= 2034; y++) {
+    const opt = document.createElement('option');
+    opt.value = String(y);
+    opt.textContent = y;
+    yearSel.appendChild(opt);
+  }
+  monthSel.value = String(viewMonth);
+  yearSel.value = String(viewYear);
+  document.getElementById('monthCount').value = String(viewCount);
+
+  [monthSel, yearSel, document.getElementById('monthCount')].forEach(el => {
+    el.addEventListener('change', () => {
+      viewYear = Number(yearSel.value);
+      viewMonth = Number(monthSel.value);
+      viewCount = Number(document.getElementById('monthCount').value);
+      syncSelectionOnPeriodChange();
+      saveState();
+      renderAll();
+    });
+  });
+
+  document.getElementById('docFiles').addEventListener('change', event => {
+    handleDocFiles(event.target.files);
+    event.target.value = '';
+  });
+  document.getElementById('restoreInput').addEventListener('change', event => {
+    importBackup(event.target.files[0]);
+    event.target.value = '';
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
