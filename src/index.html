@@ -20,8 +20,8 @@
     --brand-soft: #eef2f7;
     --shadow: 0 1px 2px rgba(44, 53, 66, 0.05);
 
-    --morning-bg: #e9f1fa;  --morning-ink: #2f5a85;  --morning-line: #d3e2f2;
-    --evening-bg: #eceaf7;  --evening-ink: #514d84;  --evening-line: #dcd8ef;
+    --morning-bg: #dbe8f7;  --morning-ink: #23476e;  --morning-line: #bfd5ec;
+    --evening-bg: #b9cbe8;  --evening-ink: #223a5e;  --evening-line: #9cb4d8;
     --dl-bg: #eaf3ec;       --dl-ink: #3f6b52;       --dl-line: #d6e8db;
     --off-bg: #ffffff;
 
@@ -278,6 +278,30 @@
   .rule-tag { padding: 4px 10px; border-radius: 4px; font-weight: 600; white-space: nowrap; font-size: 11px; }
   .cycle-matrix { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 11px; margin-top: 8px; }
   .cycle-cell { padding: 6px 2px; border-radius: 4px; }
+  .pattern-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin-top: 10px; }
+  .pattern-cell {
+    border: 1px solid var(--border); border-radius: 6px; padding: 6px 0; font-size: 11px;
+    font-weight: 700; cursor: pointer; background: #fff; color: var(--subtle); text-align: center;
+  }
+  .pattern-cell:hover { filter: brightness(0.96); }
+  .pattern-cell.morning { background: var(--morning-bg); color: var(--morning-ink); border-color: var(--morning-line); }
+  .pattern-cell.evening { background: var(--evening-bg); color: var(--evening-ink); border-color: var(--evening-line); }
+  .pattern-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .pattern-hint { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: var(--subtle); margin-top: 8px; }
+  .pattern-hint span { display: inline-flex; align-items: center; gap: 5px; }
+  .type-row {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) 74px 32px 32px; gap: 8px;
+    align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border);
+  }
+  .type-row:last-child { border-bottom: none; }
+  .type-row.is-off { opacity: 0.5; }
+  .type-row input[type="text"] {
+    width: 100%; padding: 5px 8px; font-size: 12px; border: 1px solid var(--border-strong); border-radius: 6px; background: #fff;
+  }
+  .type-row input[type="color"] {
+    width: 28px; height: 26px; padding: 0; border: 1px solid var(--border-strong); border-radius: 6px; background: #fff; cursor: pointer;
+  }
+  .type-row input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; }
   .data-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .note-box { font-size: 11.5px; color: var(--subtle); line-height: 1.5; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
 
@@ -525,21 +549,45 @@ const DEFAULT_CONFIG = {
   eveningStart: '19:00',
   eveningEnd: '07:00',
   workerName: 'Rol Operativo 7×7',
-  roleTitle: 'Calendario Laboral'
+  roleTitle: 'Calendario Laboral',
+  pattern: null,
+  leaveTypes: {}
 };
 
-const LEAVES = {
-  vacation:     { label: 'Vacaciones', short: 'Vac', kind: 'leave' },
-  permit:       { label: 'Permiso', short: 'Perm', kind: 'leave' },
-  suspension:   { label: 'Suspensión', short: 'Susp', kind: 'leave' },
-  illness:      { label: 'Enfermedad o discapacidad', short: 'Enf', kind: 'leave' },
-  absence:      { label: 'Falta', short: 'Falta', kind: 'leave' },
-  extra_off:    { label: 'Día libre adicional', short: 'Libre+', kind: 'leave' },
-  shift_change: { label: 'Cambio de turno', short: 'Cambio', kind: 'adjust' },
-  early_leave:  { label: 'Salida anticipada', short: 'Salida', kind: 'adjust' },
-  late_arrival: { label: 'Llegada tarde', short: 'Entrada', kind: 'adjust' }
+const DEFAULT_LEAVES = {
+  vacation:     { label: 'Vacaciones', short: 'Vac', kind: 'leave', bg: '#fbf0dc', ink: '#7d5a1f' },
+  permit:       { label: 'Permiso', short: 'Perm', kind: 'leave', bg: '#e9f3ec', ink: '#3c684f' },
+  suspension:   { label: 'Suspensión', short: 'Susp', kind: 'leave', bg: '#f7ece6', ink: '#85503a' },
+  illness:      { label: 'Enfermedad o discapacidad', short: 'Enf', kind: 'leave', bg: '#f5eaf2', ink: '#76486a' },
+  absence:      { label: 'Falta', short: 'Falta', kind: 'leave', bg: '#f9e9e9', ink: '#874343' },
+  extra_off:    { label: 'Día libre adicional', short: 'Libre+', kind: 'leave', bg: '#eef1f5', ink: '#4f6072' },
+  shift_change: { label: 'Cambio de turno', short: 'Cambio', kind: 'adjust', bg: '#eaeff4', ink: '#4a5d72' },
+  early_leave:  { label: 'Salida anticipada', short: 'Salida', kind: 'adjust', bg: '#f1f4e6', ink: '#5e6d38' },
+  late_arrival: { label: 'Llegada tarde', short: 'Entrada', kind: 'adjust', bg: '#f2efe6', ink: '#6b6047' }
 };
-const LEAVE_ORDER = Object.keys(LEAVES);
+const LEAVE_IDS = Object.keys(DEFAULT_LEAVES);
+const LEAVES = {};
+let LEAVE_ORDER = [];
+
+/* Mezcla el catálogo original con los ajustes guardados (nombre, etiqueta corta, colores y activación). */
+function applyLeaveTypes() {
+  const custom = (config && config.leaveTypes && typeof config.leaveTypes === 'object') ? config.leaveTypes : {};
+  const order = [];
+  LEAVE_IDS.forEach(id => {
+    const base = DEFAULT_LEAVES[id];
+    const c = custom[id] || {};
+    LEAVES[id] = {
+      label: (c.label && String(c.label).trim()) || base.label,
+      short: (c.short && String(c.short).trim()) || base.short,
+      kind: base.kind,
+      bg: c.bg || base.bg,
+      ink: c.ink || base.ink,
+      enabled: c.enabled !== false
+    };
+    if (LEAVES[id].enabled) order.push(id);
+  });
+  LEAVE_ORDER = order;
+}
 
 const DOC_TYPES = {
   vacation: 'Formato de vacaciones',
@@ -550,16 +598,10 @@ const DOC_TYPES = {
 };
 
 const CELL_PALETTE = {
-  evening: ['#eceaf7', '#514d84'],
-  morning: ['#e9f1fa', '#2f5a85'],
+  evening: ['#b9cbe8', '#223a5e'],
+  morning: ['#dbe8f7', '#23476e'],
   dl: ['#eaf3ec', '#3f6b52'],
-  '': ['#ffffff', '#2c3542'],
-  'lv-vacation': ['#fbf0dc', '#7d5a1f'],
-  'lv-permit': ['#e9f3ec', '#3c684f'],
-  'lv-suspension': ['#f7ece6', '#85503a'],
-  'lv-illness': ['#f5eaf2', '#76486a'],
-  'lv-absence': ['#f9e9e9', '#874343'],
-  'lv-extra_off': ['#eef1f5', '#4f6072']
+  '': ['#ffffff', '#2c3542']
 };
 
 /* ---------- Utilidades ---------- */
@@ -622,6 +664,8 @@ if (!hasStored && !baseState.overrides && Object.keys(legacyOvr).length) {
   overrides = migrateLegacyOverrides(legacyOvr);
   if (Object.keys(legacyCfg).length) config = Object.assign({}, DEFAULT_CONFIG, legacyCfg);
 }
+
+applyLeaveTypes();
 
 const savedView = baseState.view || {};
 let viewYear = Number.isInteger(savedView.year) ? savedView.year : 2026;
@@ -689,14 +733,38 @@ function flashSaved() {
 }
 
 /* ---------- Rol de 56 días ---------- */
-function evalCycle(diff) {
-  const c = ((diff % 56) + 56) % 56;
+const CYCLE_LEN = 56;
+
+/* Esquema original del rol (bloques alternos mañana/tarde con descanso largo). */
+function defaultCycleMeta(c) {
   if (c <= 12) { const w = c % 2 === 0; return { c, base: w ? 'morning' : 'off', block: w ? 1 : 0, idx: w ? c / 2 + 1 : 0, dl: false, fri: false }; }
   if (c <= 25) { const w = c % 2 === 1; return { c, base: w ? 'evening' : 'off', block: w ? 2 : 0, idx: w ? (c - 13) / 2 + 1 : 0, dl: false, fri: false }; }
   if (c === 26) return { c, base: 'off', block: 0, idx: 0, dl: false, fri: false };
   if (c <= 39) { const w = c % 2 === 1; return { c, base: w ? 'morning' : 'off', block: w ? 3 : 0, idx: w ? (c - 27) / 2 + 1 : 0, dl: false, fri: false }; }
   if (c <= 52) { const w = c % 2 === 0; return { c, base: w ? 'evening' : 'off', block: w ? 4 : 0, idx: w ? (c - 40) / 2 + 1 : 0, dl: false, fri: c === 52 }; }
   return { c, base: 'off', block: 0, idx: 0, dl: true, fri: false };
+}
+const DEFAULT_PATTERN = Array.from({ length: CYCLE_LEN }, (_, i) => defaultCycleMeta(i).base);
+
+function samePattern(p) {
+  if (!Array.isArray(p) || p.length !== CYCLE_LEN) return false;
+  for (let i = 0; i < CYCLE_LEN; i++) if (p[i] !== DEFAULT_PATTERN[i]) return false;
+  return true;
+}
+/* Patrón activo: el editado por el usuario o, si no hay cambios, el esquema original. */
+function activePattern() {
+  return (Array.isArray(config.pattern) && config.pattern.length === CYCLE_LEN && !samePattern(config.pattern))
+    ? config.pattern
+    : DEFAULT_PATTERN;
+}
+
+function evalCycle(diff) {
+  const c = ((diff % CYCLE_LEN) + CYCLE_LEN) % CYCLE_LEN;
+  const pattern = activePattern();
+  if (pattern === DEFAULT_PATTERN) return defaultCycleMeta(c);
+  const base = pattern[c] === 'morning' || pattern[c] === 'evening' ? pattern[c] : 'off';
+  const offAt = i => pattern[((i % CYCLE_LEN) + CYCLE_LEN) % CYCLE_LEN] === 'off';
+  return { c, base, block: 0, idx: 0, dl: base === 'off' && offAt(c + 1) && offAt(c + 2), fri: false };
 }
 
 function buildMonth(y, m) {
@@ -809,6 +877,7 @@ function cellVisual(cell) {
 }
 function cellColors(cell) {
   const v = cellVisual(cell);
+  if (cell.isLeave && LEAVES[cell.leave]) return { bg: LEAVES[cell.leave].bg, fg: LEAVES[cell.leave].ink, sub: v.sub };
   const pair = CELL_PALETTE[v.cls] || CELL_PALETTE[''];
   return { bg: pair[0], fg: pair[1], sub: v.sub };
 }
@@ -910,7 +979,7 @@ function renderLegend() {
   ].map(([cls, label]) => '<span class="legend-item"><span class="swatch sw-' + cls + '"></span>' + esc(label) + '</span>').join('');
 
   const leaveChips = LEAVE_ORDER.map(id =>
-    '<span class="legend-item"><span class="swatch sw-lv-' + id + '"></span>' + esc(LEAVES[id].short) + '</span>'
+    '<span class="legend-item"><span class="swatch" style="background:' + LEAVES[id].bg + ';border-color:' + LEAVES[id].ink + '"></span>' + esc(LEAVES[id].short) + '</span>'
   ).join('');
 
   document.getElementById('legendBar').innerHTML =
@@ -923,7 +992,7 @@ function renderHeaderAndKpis(visible, exp) {
   document.getElementById('hdrSubtitle').textContent =
     'Tarde ' + config.eveningStart + '–' + config.eveningEnd +
     ' · Mañana ' + config.morningStart + '–' + config.morningEnd +
-    ' · Ciclo de 56 días con descanso largo';
+    ' · Ciclo de 56 días · toca un día para activarlo o desactivarlo';
 
   renderLegend();
 
@@ -974,7 +1043,8 @@ function renderCalendarTab(visible) {
         const marks =
           (cell.note ? '<span class="note-mark" title="' + esc(cell.note) + '">✎</span>' : '') +
           (v.adj ? '<span class="adj-mark" title="Ajuste de horario">●</span>' : '');
-        return '<td><button type="button" class="day-btn ' + v.cls + '" onclick="openModal(\'' + cell.iso + '\')" title="' + esc(cellTitle(cell)) + '">' +
+        const tone = cell.isLeave ? ' style="background:' + LEAVES[cell.leave].bg + ';color:' + LEAVES[cell.leave].ink + '"' : '';
+        return '<td><button type="button" class="day-btn ' + v.cls + '"' + tone + ' onclick="openModal(\'' + cell.iso + '\')" title="' + esc(cellTitle(cell)) + '">' +
           marks +
           '<span class="day-num mono">' + cell.d + (cell.overridden ? '*' : '') + '</span>' +
           (v.sub ? '<span class="day-sub">' + esc(v.sub) + '</span>' : '') +
@@ -1088,7 +1158,7 @@ function renderDailyTab(visible) {
           '<td class="mono" style="color:var(--subtle)">' + day.q + 'ª Q · S' + day.isoWeek + '</td>' +
           '<td style="font-weight:600">' + esc(shiftText) + (day.overridden ? ' <span style="color:#a07a3c;font-weight:400">(editado)</span>' : '') + '</td>' +
           '<td class="mono" style="color:var(--subtle)">' + esc(hours) + '</td>' +
-          '<td>' + (leaveLabel ? '<span class="tag tag-' + day.leave + '">' + esc(leaveLabel) + '</span>' : '—') + '</td>' +
+          '<td>' + (leaveLabel ? '<span class="tag" style="background:' + LEAVES[day.leave].bg + ';color:' + LEAVES[day.leave].ink + '">' + esc(leaveLabel) + '</span>' : '—') + '</td>' +
           '<td style="color:var(--muted)">' + (day.note ? esc(day.note) : '—') + '</td>' +
           '<td class="text-right" style="color:var(--brand);font-weight:600">Editar</td>' +
           '</tr>';
@@ -1159,7 +1229,7 @@ function renderIncidenciasTab(visible) {
         '<tr>' +
           '<td class="mono">' + r.iso + '</td>' +
           '<td>' + esc(r.day) + '</td>' +
-          '<td><span class="tag tag-' + r.type + '">' + esc(r.label) + '</span></td>' +
+          '<td><span class="tag" style="background:' + LEAVES[r.type].bg + ';color:' + LEAVES[r.type].ink + '">' + esc(r.label) + '</span></td>' +
           '<td style="color:var(--muted)">' + esc(r.detail) + '</td>' +
           '<td style="color:var(--muted)">' + esc(r.shift) + '</td>' +
           '<td style="color:var(--muted)">' + (r.note ? esc(r.note) : '—') + '</td>' +
@@ -1464,45 +1534,53 @@ function removeDoc(id) {
 
 /* ---------- Esquema y ajustes ---------- */
 function renderRulesTab() {
-  const cells = ['Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom', 'Lun']
-    .map(d => '<div style="font-weight:700;color:var(--subtle);padding:4px 0;">' + d + '</div>').join('');
-
-  let matrix = cells;
-  for (let i = 0; i < 56; i++) {
-    const ev = evalCycle(i);
-    let style = 'background:#fbfcfe;color:#a8b2c1;border:1px solid var(--border);';
-    if (ev.base === 'evening') style = 'background:var(--evening-bg);color:var(--evening-ink);';
-    else if (ev.base === 'morning') style = 'background:var(--morning-bg);color:var(--morning-ink);';
-    else if (ev.dl) style = 'background:var(--dl-bg);color:var(--dl-ink);font-weight:700;';
-    matrix += '<div class="cycle-cell mono" style="' + style + '">' + (i + 1) + '</div>';
-  }
-
   const ovCount = Object.keys(overrides).length;
-  const leaveLegend = LEAVE_ORDER.map(id =>
-    '<div class="rule-item" style="justify-content:flex-start;">' +
-      '<span class="swatch sw-lv-' + id + '"></span>' +
-      '<div><strong>' + esc(LEAVES[id].label) + '</strong>' +
-      '<div style="color:var(--subtle);margin-top:2px;">' +
-        (LEAVES[id].kind === 'leave' ? 'Sustituye el turno del día y se cuenta como día justificado.' : 'Mantiene el turno y registra un ajuste de horario.') +
-      '</div></div>' +
-    '</div>'
-  ).join('');
+  const pattern = activePattern();
+  const isOriginal = pattern === DEFAULT_PATTERN;
+  const patternCells = pattern.map((val, i) => {
+    const name = val === 'morning' ? 'Mañana' : val === 'evening' ? 'Tarde' : 'Libre';
+    return '<button type="button" class="pattern-cell ' + val + ' mono" title="Día ' + (i + 1) + ' del ciclo: ' + name + ' (clic para cambiar)" onclick="cyclePattern(' + i + ')">' + (i + 1) + '</button>';
+  }).join('');
+  const workedInPattern = pattern.filter(v => v !== 'off').length;
+  const leaveEditor = LEAVE_IDS.map(id => {
+    const t = LEAVES[id];
+    return '<div class="type-row' + (t.enabled ? '' : ' is-off') + '">' +
+      '<input type="checkbox" ' + (t.enabled ? 'checked' : '') + ' onchange="toggleLeaveType(\'' + id + '\', this.checked)" title="Activar o desactivar" />' +
+      '<input type="text" value="' + esc(t.label) + '" onchange="updateLeaveType(\'' + id + '\', \'label\', this.value)" title="Nombre de la incidencia" />' +
+      '<input type="text" value="' + esc(t.short) + '" onchange="updateLeaveType(\'' + id + '\', \'short\', this.value)" title="Etiqueta corta del calendario" />' +
+      '<input type="color" value="' + esc(t.bg) + '" onchange="updateLeaveType(\'' + id + '\', \'bg\', this.value)" title="Color de fondo" />' +
+      '<input type="color" value="' + esc(t.ink) + '" onchange="updateLeaveType(\'' + id + '\', \'ink\', this.value)" title="Color del texto" />' +
+      '</div>';
+  }).join('');
 
   document.getElementById('viewRoot').innerHTML =
     '<div class="rules-grid">' +
       '<div class="panel card-pad">' +
-        '<h2 style="margin:0;font-size:17px;">Esquema exacto del rol laboral (ciclo de 56 días / 28 turnos)</h2>' +
-        '<p style="font-size:12.5px;color:var(--muted);margin:6px 0 0;">Secuencia verificada día por día con el calendario de referencia (diciembre 2026 – marzo 2027).</p>' +
-        '<div class="rule-list">' +
+        '<h2 style="margin:0;font-size:17px;">Esquema del rol laboral (ciclo de 56 días)</h2>' +
+        '<p style="font-size:12.5px;color:var(--muted);margin:6px 0 0;">' + (isOriginal ? 'Secuencia original verificada día por día con el calendario de referencia.' : 'Esquema personalizado: cualquier cambio aquí se aplica a todo el calendario.') + '</p>' +
+        (isOriginal ? '<div class="rule-list">' +
           '<div class="rule-item"><div><strong>1. Bloque mañana (7 turnos)</strong><div style="color:var(--subtle);margin-top:2px;">Días alternos (1 día laborado × 1 día libre) iniciando en martes a las ' + esc(config.morningStart) + '.</div></div><span class="rule-tag mono" style="background:var(--morning-bg);color:var(--morning-ink);">Días 1–13</span></div>' +
           '<div class="rule-item"><div><strong>2. Bloque tarde (7 turnos) + 1 día libre</strong><div style="color:var(--subtle);margin-top:2px;">Al terminar el 7º turno de mañana, el día siguiente inicia tarde (' + esc(config.eveningStart) + ') por 7 turnos alternos, más 1 domingo libre.</div></div><span class="rule-tag mono" style="background:var(--evening-bg);color:var(--evening-ink);">Días 14–27</span></div>' +
           '<div class="rule-item"><div><strong>3. Segundo bloque mañana (7 turnos)</strong><div style="color:var(--subtle);margin-top:2px;">Inicia en lunes a las ' + esc(config.morningStart) + ' y termina el sábado del 7º turno.</div></div><span class="rule-tag mono" style="background:var(--morning-bg);color:var(--morning-ink);">Días 28–40</span></div>' +
           '<div class="rule-item"><div><strong>4. Segundo bloque tarde (7 turnos) + descanso largo</strong><div style="color:var(--subtle);margin-top:2px;">El 7º turno de tarde siempre cae en <strong>viernes (' + esc(config.eveningStart) + ')</strong>, seguido de <strong>sábado, domingo y lunes libres</strong>.</div></div><span class="rule-tag mono" style="background:var(--dl-bg);color:var(--dl-ink);">Días 41–56</span></div>' +
+        '</div>' : '') +
+        '<div style="font-size:12px;font-weight:600;color:var(--muted);margin-top:16px;">Días laborados del ciclo — clic para activar, cambiar de turno o desactivar</div>' +
+        '<div class="pattern-grid">' + patternCells + '</div>' +
+        '<div class="pattern-hint">' +
+          '<span><span class="swatch" style="background:var(--morning-bg);border-color:var(--morning-line)"></span>Mañana</span>' +
+          '<span><span class="swatch" style="background:var(--evening-bg);border-color:var(--evening-line)"></span>Tarde</span>' +
+          '<span><span class="swatch"></span>Libre</span>' +
         '</div>' +
-        '<div style="font-size:12px;font-weight:600;color:var(--muted);margin-top:16px;">Mapa visual de los 56 días del ciclo (8 semanas completas)</div>' +
-        '<div class="cycle-matrix">' + matrix + '</div>' +
-        '<div style="font-size:12px;font-weight:600;color:var(--muted);margin-top:22px;">Incidencias disponibles</div>' +
-        '<div class="rule-list">' + leaveLegend + '</div>' +
+        '<div class="pattern-foot">' +
+          '<span><strong>' + workedInPattern + '</strong> días laborados por ciclo · ' + (isOriginal ? 'esquema original' : 'esquema personalizado') + '</span>' +
+          '<button type="button" class="btn-ctrl" onclick="resetPattern()">Restaurar esquema original</button>' +
+        '</div>' +
+        '<div style="font-size:12px;font-weight:600;color:var(--muted);margin-top:22px;">Incidencias y permisos</div>' +
+        '<p style="font-size:12px;color:var(--subtle);margin:4px 0 0;">Activa o desactiva cada tipo y edita su nombre, etiqueta y colores. Los cambios se aplican al calendario, a los formatos y a los conteos.</p>' +
+        '<div style="margin-top:8px;">' + leaveEditor + '</div>' +
+        '<div style="display:flex;justify-content:flex-end;margin-top:10px;">' +
+          '<button type="button" class="btn-ctrl" onclick="resetLeaveTypes()">Restaurar catálogo original</button>' +
+        '</div>' +
       '</div>' +
 
       '<div class="right-stack">' +
@@ -1540,8 +1618,63 @@ function renderRulesTab() {
     '</div>';
 }
 
+/* ---------- Esquema editable e incidencias configurables ---------- */
+function cyclePattern(index) {
+  const pattern = activePattern().slice();
+  const seq = ['off', 'morning', 'evening'];
+  const next = seq[(seq.indexOf(pattern[index]) + 1) % seq.length];
+  pattern[index] = next;
+  config.pattern = pattern;
+  saveState();
+  renderAll();
+  toast('Día ' + (index + 1) + ' del ciclo: ' + (next === 'morning' ? 'mañana' : next === 'evening' ? 'tarde' : 'libre'));
+}
+function resetPattern() {
+  config.pattern = null;
+  saveState();
+  renderAll();
+  toast('Esquema original restaurado');
+}
+function leaveTypeStore() {
+  if (!config.leaveTypes || typeof config.leaveTypes !== 'object') config.leaveTypes = {};
+  return config.leaveTypes;
+}
+function updateLeaveType(id, field, value) {
+  if (!LEAVES[id]) return;
+  const store = leaveTypeStore();
+  const entry = Object.assign({}, store[id] || {});
+  if (field === 'label' || field === 'short') {
+    const text = String(value || '').trim().slice(0, 28);
+    if (text) entry[field] = text;
+    else delete entry[field];
+  } else {
+    entry[field] = value;
+  }
+  if (Object.keys(entry).length) store[id] = entry;
+  else delete store[id];
+  applyLeaveTypes();
+  saveState();
+  renderAll();
+  toast('Incidencia actualizada');
+}
+function toggleLeaveType(id, enabled) {
+  const store = leaveTypeStore();
+  store[id] = Object.assign({}, store[id] || {}, { enabled: !!enabled });
+  applyLeaveTypes();
+  saveState();
+  renderAll();
+  toast((enabled ? 'Activada: ' : 'Desactivada: ') + LEAVES[id].label);
+}
+function resetLeaveTypes() {
+  config.leaveTypes = {};
+  applyLeaveTypes();
+  saveState();
+  renderAll();
+  toast('Catálogo original restaurado');
+}
+
 function saveConfigForm() {
-  config = {
+  config = Object.assign({}, config, {
     roleTitle: document.getElementById('cfgTitle').value.trim() || DEFAULT_CONFIG.roleTitle,
     workerName: document.getElementById('cfgWorker').value.trim() || DEFAULT_CONFIG.workerName,
     anchorDate: document.getElementById('cfgAnchor').value || DEFAULT_CONFIG.anchorDate,
@@ -1549,16 +1682,26 @@ function saveConfigForm() {
     morningEnd: document.getElementById('cfgME').value || DEFAULT_CONFIG.morningEnd,
     eveningStart: document.getElementById('cfgES').value || DEFAULT_CONFIG.eveningStart,
     eveningEnd: document.getElementById('cfgEE').value || DEFAULT_CONFIG.eveningEnd
-  };
+  });
+  applyLeaveTypes();
   saveState();
   renderAll();
   toast('Configuración guardada');
 }
 function resetConfig() {
-  config = Object.assign({}, DEFAULT_CONFIG);
+  config = Object.assign({}, config, {
+    roleTitle: DEFAULT_CONFIG.roleTitle,
+    workerName: DEFAULT_CONFIG.workerName,
+    anchorDate: DEFAULT_CONFIG.anchorDate,
+    morningStart: DEFAULT_CONFIG.morningStart,
+    morningEnd: DEFAULT_CONFIG.morningEnd,
+    eveningStart: DEFAULT_CONFIG.eveningStart,
+    eveningEnd: DEFAULT_CONFIG.eveningEnd
+  });
+  applyLeaveTypes();
   saveState();
   renderAll();
-  toast('Configuración restaurada');
+  toast('Parámetros restaurados');
 }
 function clearAllOverrides() {
   overrides = {};
@@ -1578,6 +1721,7 @@ function clearAllData(btn) {
   }
   clearArmed = false;
   config = Object.assign({}, DEFAULT_CONFIG);
+  applyLeaveTypes();
   overrides = {};
   documents = [];
   saveState();
@@ -1608,8 +1752,10 @@ function openModal(iso) {
   renderShiftChoices();
 
   const leaveSelect = document.getElementById('editLeave');
+  const leaveIds = LEAVE_ORDER.slice();
+  if (ov.leave && !leaveIds.includes(ov.leave)) leaveIds.unshift(ov.leave);
   leaveSelect.innerHTML = '<option value="">Sin incidencia</option>' +
-    LEAVE_ORDER.map(id => '<option value="' + id + '">' + esc(LEAVES[id].label) + '</option>').join('');
+    leaveIds.map(id => '<option value="' + id + '">' + esc(LEAVES[id].label) + '</option>').join('');
   leaveSelect.value = ov.leave || (ov.shift && ov.shift !== cell.base ? 'shift_change' : '');
 
   document.getElementById('editNote').value = ov.note || '';
@@ -1934,6 +2080,7 @@ function importBackup(file) {
       return;
     }
     config = Object.assign({}, DEFAULT_CONFIG, data.config || {});
+    applyLeaveTypes();
     overrides = (data.overrides && typeof data.overrides === 'object') ? data.overrides : {};
     documents = Array.isArray(data.documents) ? data.documents : [];
     if (data.view) {
